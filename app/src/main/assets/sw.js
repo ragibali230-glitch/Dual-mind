@@ -1,15 +1,14 @@
 /* ============================================================
-   DuelMind Service Worker — Update-Friendly Offline Caching
-   Bump CACHE_VERSION whenever you push an update to GitHub Pages.
-   Uses network-first for HTML so live updates show up immediately,
-   with instant offline fallback to cache.
+   DUAL MIND Service Worker — Update-Friendly Offline Caching
+   Bump CACHE_VERSION alongside APP_VERSION on every push.
+   Network-first for HTML so GitHub Pages updates appear instantly.
    ============================================================ */
-const CACHE_VERSION = "duelmind-v1.1.0";
+const CACHE_VERSION = "duelmind-v1.3.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg",
+  "./logo.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
@@ -41,7 +40,6 @@ self.addEventListener("fetch", (event) => {
     (event.request.headers.get("accept") || "").includes("text/html");
 
   if (isHtml) {
-    // Network-first for HTML so pushed updates appear right away
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -56,7 +54,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first with background refresh for static assets
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((res) => {

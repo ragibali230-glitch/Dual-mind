@@ -1,6 +1,6 @@
 {
-  "name": "DuelMind",
-  "description": "Play Solo. Challenge Friends. Offline minimalist tactile puzzle duels featuring Color Sort, Speed Tap, and Memory Match.",
+  "name": "DUAL MIND",
+  "description": "Play Solo · Challenge Friends. Offline minimalist tactile puzzle duels with Color Sort, Speed Tap, Memory Match, and Infinite Tic-Tac-Toe.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
