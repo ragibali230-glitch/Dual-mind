@@ -4,7 +4,7 @@
    Uses network-first for HTML so live updates show up immediately,
    with instant offline fallback to cache.
    ============================================================ */
-const CACHE_VERSION = "duelmind-v1.0.0";
+const CACHE_VERSION = "duelmind-v1.1.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",

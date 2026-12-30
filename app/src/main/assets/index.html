@@ -173,6 +173,36 @@
     100% { transform: scale(1); }
   }
 
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .streak-pill {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3B2219 0%, #24140F 100%);
+    border: 1px solid rgba(251, 146, 60, 0.42);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    font-weight: 800;
+    font-size: 15px;
+    color: #FDBA74;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .streak-pill.show {
+    display: inline-flex;
+  }
+
+  .streak-pill.bump {
+    animation: coinBump 0.4s var(--ease-spring);
+  }
+
   .corner-actions {
     display: flex;
     align-items: center;
@@ -1499,6 +1529,187 @@
     transform: translate(-50%, 0);
   }
 
+  /* ============================================================
+     GAME 4: TIC-TAC-TOE PRO (INFINITE 3-MARK MODE)
+     ============================================================ */
+  .ttt-wrap {
+    width: 100%;
+    max-width: 346px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ttt-turn-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ttt-side-pill {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: all 0.2s var(--ease-out);
+  }
+
+  .ttt-side-pill.active-x {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: var(--cyan-light);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  }
+
+  .ttt-side-pill.active-o {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.65);
+    color: var(--amber-light);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+  }
+
+  .ttt-pips {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ttt-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .ttt-pip.on-x { background: var(--cyan); }
+  .ttt-pip.on-o { background: var(--amber); }
+
+  .ttt-grid {
+    width: 100%;
+    max-width: 318px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.7) 0%, rgba(11,18,32,0.86) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 4px 18px rgba(0,0,0,0.48), 0 14px 32px rgba(0,0,0,0.34);
+  }
+
+  .ttt-cell {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #25344E 0%, #192438 100%);
+    box-shadow: 0 5px 0 #0B1220, inset 0 1px 0 rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), background 0.2s, border-color 0.2s;
+  }
+
+  .ttt-cell:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #0B1220;
+  }
+
+  .ttt-cell.occupied {
+    cursor: default;
+  }
+
+  .ttt-cell.occupied:active {
+    transform: none;
+    box-shadow: 0 5px 0 #0B1220, inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+
+  .ttt-cell svg {
+    width: 58%;
+    height: 58%;
+    animation: tttPop 0.24s var(--ease-spring);
+  }
+
+  @keyframes tttPop {
+    0% { transform: scale(0.35); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .ttt-cell.aging {
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.34);
+  }
+
+  .ttt-cell.aging svg {
+    animation: tttFadePulse 1.15s ease-in-out infinite;
+  }
+
+  @keyframes tttFadePulse {
+    0%, 100% { opacity: 0.34; transform: scale(0.84); }
+    50% { opacity: 0.62; transform: scale(0.92); }
+  }
+
+  .ttt-cell.win-x {
+    background: linear-gradient(180deg, rgba(56,189,248,0.28) 0%, rgba(2,132,199,0.24) 100%);
+    border-color: #7DD3FC;
+    box-shadow: 0 5px 0 #075985, 0 0 22px rgba(56,189,248,0.45);
+  }
+
+  .ttt-cell.win-o {
+    background: linear-gradient(180deg, rgba(245,158,11,0.28) 0%, rgba(217,119,6,0.24) 100%);
+    border-color: #FDE68A;
+    box-shadow: 0 5px 0 #92400E, 0 0 22px rgba(245,158,11,0.45);
+  }
+
+  .ttt-hint {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Face-to-Face Friend Tic-Tac-Toe Layout */
+  .ttt-friend-shell {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .ttt-friend-bar {
+    width: 100%;
+    max-width: 344px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ttt-friend-bar.rotated {
+    transform: rotate(180deg);
+  }
+
   /* Confetti Canvas */
   #confetti-canvas {
     position: fixed;
@@ -1517,20 +1728,29 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen active">
       <header class="home-topbar">
-        <div class="coin-pill" id="home-coins-pill" aria-label="Coins">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#B45309" stroke-width="1.5"/>
-            <circle cx="12" cy="12" r="6.8" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
-            <path d="M12 8v8M9.8 10.2h4.4M9.8 13.8h4.4" stroke="#78350F" stroke-width="1.7" stroke-linecap="round"/>
-            <defs>
-              <linearGradient id="coinGrad" x1="2" y1="2" x2="22" y2="22">
-                <stop stop-color="#FDE68A"/>
-                <stop offset="0.55" stop-color="#F59E0B"/>
-                <stop offset="1" stop-color="#D97706"/>
-              </linearGradient>
-            </defs>
-          </svg>
-          <span id="coin-count">120</span>
+        <div class="topbar-left">
+          <div class="coin-pill" id="home-coins-pill" aria-label="Coins">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#B45309" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="6.8" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+              <path d="M12 8v8M9.8 10.2h4.4M9.8 13.8h4.4" stroke="#78350F" stroke-width="1.7" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="coinGrad" x1="2" y1="2" x2="22" y2="22">
+                  <stop stop-color="#FDE68A"/>
+                  <stop offset="0.55" stop-color="#F59E0B"/>
+                  <stop offset="1" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span id="coin-count">120</span>
+          </div>
+          <div class="streak-pill" id="home-streak-pill" aria-label="Win Streak">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2c2.2 3.8 6 6.2 6 11a6 6 0 0 1-12 0c0-3.2 2-5.4 3.5-7.4-.2 1.6.6 2.8 1.5 3.1C11 6.2 11.4 4.1 12 2z" fill="#F97316"/>
+              <path d="M12 11.5c1.1 1.7 2.5 2.7 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.8 1.4-2.8 2.5-4.5z" fill="#FDE047"/>
+            </svg>
+            <span id="streak-count">0</span>
+          </div>
         </div>
         <div class="corner-actions">
           <button class="icon-btn" id="btn-sound" aria-label="Toggle sound"></button>
@@ -1744,6 +1964,71 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: UNIVERSAL 3-MODE SELECTOR ==================== -->
+<div class="modal-backdrop" id="modal-mode">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="mode-game-icon" style="width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;"></div>
+        <div class="modal-title" id="mode-game-title" style="font-size:17px;">Game Mode</div>
+      </div>
+      <button class="icon-btn sm" data-close="modal-mode" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <button class="mode-card" id="mode-pick-solo">
+      <div class="mode-icon-box" style="background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.4);color:#6EE7B7;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mode-card-title">SOLO</div>
+        <div class="mode-card-sub" id="mode-solo-sub">Progressive Levels • Best Saved</div>
+      </div>
+    </button>
+
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="mode-card" id="mode-pick-bot">
+        <div class="mode-icon-box bot">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="3"/>
+            <path d="M12 8V4M9 4h6"/>
+            <circle cx="9" cy="14" r="1.4" fill="currentColor"/>
+            <circle cx="15" cy="14" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="mode-card-title">VS AI BOT</div>
+          <div class="mode-card-sub" id="mode-bot-sub">Smart Opponent • Medium</div>
+        </div>
+      </button>
+      <div class="diff-row" id="mode-diff-row">
+        <button class="diff-pill" data-diff="easy">Easy</button>
+        <button class="diff-pill active" data-diff="medium">Medium</button>
+        <button class="diff-pill" data-diff="hard">Hard</button>
+      </div>
+    </div>
+
+    <button class="mode-card" id="mode-pick-friend">
+      <div class="mode-icon-box friend">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="8" r="3.2"/>
+          <circle cx="16.5" cy="9" r="2.6"/>
+          <path d="M3 19a6 6 0 0 1 12 0"/>
+          <path d="M15.5 15.2a4.5 4.5 0 0 1 5.5 3.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mode-card-title">VS FRIEND (1v1)</div>
+        <div class="mode-card-sub">Offline Split-Screen (180°)</div>
+      </div>
+    </button>
+  </div>
+</div>
+
 <!-- ==================== MODAL: SETTINGS ==================== -->
 <div class="modal-backdrop" id="modal-settings">
   <div class="modal-card">
@@ -1775,7 +2060,7 @@
     </button>
 
     <div style="text-align:center;font-size:11px;font-weight:700;letter-spacing:0.8px;color:var(--text-dim);padding-top:2px;font-variant-numeric:tabular-nums;" id="app-version-tag">
-      DuelMind v1.0.0
+      DuelMind v1.1.0
     </div>
   </div>
 </div>
@@ -1847,7 +2132,7 @@
      APP VERSION — Bump here AND in ./sw.js (CACHE_VERSION) on push
      Sections: 1. State • 2. SoundEngine • 3. AdManager • 4+ GameLogic
      ============================================================ */
-  const APP_VERSION = "v1.0.0";
+  const APP_VERSION = "v1.1.0";
   const STORAGE_KEY = "duelmind_state_v1";
 
   const DEFAULT_STATE = {
@@ -1857,15 +2142,19 @@
     selectedGame: "color_sort",
     botDiff: "medium",
     matchesCompleted: 0,
+    winStreak: 0,
+    bestStreak: 0,
     levels: {
       color_sort: 1,
       speed_tap: 1,
-      memory_match: 1
+      memory_match: 1,
+      tic_tac_toe: 1
     },
     best: {
       color_sort_moves: null,
       speed_tap_sec: null,
-      memory_match_moves: null
+      memory_match_moves: null,
+      ttt_wins: 0
     }
   };
 
@@ -2320,6 +2609,12 @@
       tag: "Icon Duel",
       color: "linear-gradient(135deg,#10B981,#0D9488)",
       icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2"/><rect x="11" y="5" width="10" height="14" rx="2" fill="rgba(255,255,255,0.2)"/></svg>`
+    },
+    tic_tac_toe: {
+      name: "Tic-Tac-Toe Pro",
+      tag: "Infinite Mode",
+      color: "linear-gradient(135deg,#8B5CF6,#EC4899)",
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"><path d="M4.5 4.5l6 6M10.5 4.5l-6 6"/><circle cx="17" cy="17" r="3.4"/><path d="M13 4v16M4 13h16" stroke="rgba(255,255,255,0.35)" stroke-width="1.6"/></svg>`
     }
   };
 
@@ -2375,8 +2670,36 @@
     Sound.playCoin();
   }
 
+  function recordWinStreak() {
+    State.winStreak = (State.winStreak || 0) + 1;
+    if (State.winStreak > (State.bestStreak || 0)) State.bestStreak = State.winStreak;
+    saveState();
+    updateStreakUI(true);
+  }
+
+  function resetWinStreak() {
+    State.winStreak = 0;
+    saveState();
+    updateStreakUI(false);
+  }
+
+  function updateStreakUI(bump = false) {
+    const pill = document.getElementById("home-streak-pill");
+    const count = document.getElementById("streak-count");
+    if (!pill || !count) return;
+    const s = State.winStreak || 0;
+    count.textContent = s;
+    pill.classList.toggle("show", s > 0);
+    if (bump && s > 0) {
+      pill.classList.remove("bump");
+      void pill.offsetWidth;
+      pill.classList.add("bump");
+    }
+  }
+
   function refreshHomeUI() {
     document.getElementById("coin-count").textContent = State.coins;
+    updateStreakUI(false);
     const soundBtn = document.getElementById("btn-sound");
     soundBtn.classList.toggle("muted", !State.sound);
     soundBtn.innerHTML = State.sound
@@ -2384,24 +2707,49 @@
       : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
 
     const g = State.selectedGame;
-    document.getElementById("selected-game-chip").textContent = `${GAME_META[g].name} • LVL ${State.levels[g]}`;
+    const lvlLabel = g === "tic_tac_toe" ? `LVL ${Math.min(10, State.levels.tic_tac_toe)}` : `LVL ${State.levels[g]}`;
+    document.getElementById("selected-game-chip").textContent = `${GAME_META[g].name} • ${lvlLabel}`;
     document.getElementById("toggle-sound").classList.toggle("on", State.sound);
     document.getElementById("toggle-vibration").classList.toggle("on", State.vibration);
 
-    document.querySelectorAll("#diff-row .diff-pill").forEach(b => {
+    const cap = State.botDiff.charAt(0).toUpperCase() + State.botDiff.slice(1);
+    document.querySelectorAll("#diff-row .diff-pill, #mode-diff-row .diff-pill").forEach(b => {
       b.classList.toggle("active", b.dataset.diff === State.botDiff);
     });
-    const cap = State.botDiff.charAt(0).toUpperCase() + State.botDiff.slice(1);
     document.getElementById("bot-sub-label").textContent = `Smart Opponent • ${cap}`;
+    const mBotSub = document.getElementById("mode-bot-sub");
+    if (mBotSub) mBotSub.textContent = `Smart Opponent • ${cap}`;
+  }
+
+  function openModeSelector(gameKey) {
+    State.selectedGame = gameKey;
+    saveState();
+    refreshHomeUI();
+    const meta = GAME_META[gameKey];
+    const iconBox = document.getElementById("mode-game-icon");
+    iconBox.style.background = meta.color;
+    iconBox.innerHTML = meta.icon;
+    document.getElementById("mode-game-title").textContent = meta.name;
+
+    const soloSub = document.getElementById("mode-solo-sub");
+    if (gameKey === "tic_tac_toe") {
+      soloSub.textContent = `AI Ladder • Level ${Math.min(10, State.levels.tic_tac_toe)}/10`;
+    } else {
+      soloSub.textContent = `Level ${State.levels[gameKey]} • Best Saved`;
+    }
+
+    closeModal("modal-games");
+    openModal("modal-mode");
   }
 
   function renderGamesList() {
     const list = document.getElementById("games-list");
     list.innerHTML = Object.entries(GAME_META).map(([key, meta]) => {
-      let bestTxt = `LVL ${State.levels[key]}`;
+      let bestTxt = key === "tic_tac_toe" ? `LVL ${Math.min(10, State.levels[key])}/10` : `LVL ${State.levels[key]}`;
       if (key === "color_sort" && State.best.color_sort_moves) bestTxt += ` • Best ${State.best.color_sort_moves} moves`;
       if (key === "speed_tap" && State.best.speed_tap_sec) bestTxt += ` • Best ${State.best.speed_tap_sec.toFixed(1)}s`;
       if (key === "memory_match" && State.best.memory_match_moves) bestTxt += ` • Best ${State.best.memory_match_moves} moves`;
+      if (key === "tic_tac_toe" && State.best.ttt_wins) bestTxt += ` • ${State.best.ttt_wins} Wins`;
       return `
         <button class="game-tile ${State.selectedGame === key ? "selected" : ""}" data-game="${key}">
           <div class="game-tile-icon" style="background:${meta.color};">${meta.icon}</div>
@@ -2417,11 +2765,7 @@
     list.querySelectorAll(".game-tile").forEach(btn => {
       btn.onclick = () => {
         Sound.playClick();
-        State.selectedGame = btn.dataset.game;
-        saveState();
-        refreshHomeUI();
-        renderGamesList();
-        setTimeout(() => closeModal("modal-games"), 140);
+        openModeSelector(btn.dataset.game);
       };
     });
   }
@@ -2618,7 +2962,8 @@
 
     if (gameKey === "color_sort") launchSoloColorSort(board, footer);
     else if (gameKey === "speed_tap") launchSoloSpeedTap(board, footer);
-    else launchSoloMemoryMatch(board, footer);
+    else if (gameKey === "memory_match") launchSoloMemoryMatch(board, footer);
+    else launchInfiniteTTT(board, footer, { mode: "solo" });
   }
 
   /* --- Solo: Color Sort --- */
@@ -2699,6 +3044,7 @@
             const isBest = prevBest === null || soloSession.moves < prevBest;
             if (isBest) State.best.color_sort_moves = soloSession.moves;
             State.levels.color_sort++;
+            recordWinStreak();
             saveState();
             const rewardCoins = 25 + numColors * 5;
             addCoins(rewardCoins);
@@ -2817,6 +3163,7 @@
             const isBest = prev === null || soloSession.elapsed < prev;
             if (isBest) State.best.speed_tap_sec = soloSession.elapsed;
             State.levels.speed_tap++;
+            recordWinStreak();
             saveState();
             const rewardCoins = 20 + gridDim * 4;
             addCoins(rewardCoins);
@@ -2915,6 +3262,7 @@
               const isBest = prev === null || soloSession.moves < prev;
               if (isBest) State.best.memory_match_moves = soloSession.moves;
               State.levels.memory_match++;
+              recordWinStreak();
               saveState();
               const rewardCoins = 22 + pairs * 3;
               addCoins(rewardCoins);
@@ -2961,9 +3309,340 @@
   }
 
   /* ============================================================
+     8B. GAME 4: TIC-TAC-TOE PRO (INFINITE 3-MARK ENGINE + MINIMAX)
+     ============================================================ */
+  const TTT_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  const TTT_SVG = {
+    X: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 12L36 36M36 12L12 36" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/></svg>`,
+    O: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="13.5" stroke="#F59E0B" stroke-width="7"/></svg>`
+  };
+
+  function tttGetWinLine(marksArr) {
+    for (const line of TTT_LINES) {
+      if (line.every(i => marksArr.includes(i))) return line;
+    }
+    return null;
+  }
+
+  function tttApplyMove(state, player, cellIdx) {
+    const next = {
+      X: state.X.slice(),
+      O: state.O.slice()
+    };
+    const arr = next[player];
+    if (arr.length >= 3) arr.shift(); // Infinite twist: oldest mark vanishes!
+    arr.push(cellIdx);
+    return next;
+  }
+
+  function tttEmptyCells(state) {
+    const used = new Set([...state.X, ...state.O]);
+    const out = [];
+    for (let i = 0; i < 9; i++) if (!used.has(i)) out.push(i);
+    return out;
+  }
+
+  function tttHeuristic(state, botChar) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    let score = 0;
+    const scoreLine = (arr) => {
+      let s = 0;
+      for (const line of TTT_LINES) {
+        let count = 0;
+        for (const i of line) if (arr.includes(i)) count++;
+        if (count === 2) s += 3;
+      }
+      if (arr.includes(4)) s += 1.5;
+      return s;
+    };
+    score += scoreLine(state[botChar]);
+    score -= scoreLine(state[oppChar]);
+    return score;
+  }
+
+  function tttMinimax(state, depth, maxDepth, turn, botChar, alpha, beta) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    if (tttGetWinLine(state[botChar])) return 100 - depth;
+    if (tttGetWinLine(state[oppChar])) return depth - 100;
+    if (depth >= maxDepth) return tttHeuristic(state, botChar);
+
+    const empty = tttEmptyCells(state);
+    const isMax = turn === botChar;
+    let best = isMax ? -999 : 999;
+
+    for (const idx of empty) {
+      const next = tttApplyMove(state, turn, idx);
+      const val = tttMinimax(next, depth + 1, maxDepth, turn === "X" ? "O" : "X", botChar, alpha, beta);
+      if (isMax) {
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+      } else {
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+
+  function tttPickBotMove(state, botChar, tier) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    const empty = tttEmptyCells(state);
+    if (empty.length === 0) return -1;
+
+    // 1. Always look for immediate winning move (easy: 75% chance)
+    for (const idx of empty) {
+      if (tttGetWinLine(tttApplyMove(state, botChar, idx)[botChar])) {
+        if (tier !== "easy" || Math.random() < 0.75) return idx;
+      }
+    }
+
+    // 2. Check immediate block (easy: 50%, medium/hard: 100%)
+    for (const idx of empty) {
+      if (tttGetWinLine(tttApplyMove(state, oppChar, idx)[oppChar])) {
+        if (tier !== "easy" || Math.random() < 0.5) return idx;
+      }
+    }
+
+    if (tier === "easy") {
+      if (empty.includes(4) && Math.random() < 0.35) return 4;
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    const depth = tier === "hard" ? 4 : 2;
+    let scored = empty.map(idx => {
+      const next = tttApplyMove(state, botChar, idx);
+      const val = tttMinimax(next, 1, depth, oppChar, botChar, -999, 999);
+      return { idx, val: val + (Math.random() * (tier === "hard" ? 0.25 : 2.2)) };
+    });
+    scored.sort((a, b) => b.val - a.val);
+    return scored[0].idx;
+  }
+
+  function launchInfiniteTTT(board, footer, opts) {
+    const { mode = "solo", diff = State.botDiff } = opts; // mode: "solo" | "bot" | "friend"
+    const isFriend = mode === "friend";
+    const isSolo = mode === "solo";
+    const lvl = Math.min(10, State.levels.tic_tac_toe);
+    const tier = isSolo ? (lvl <= 2 ? "easy" : lvl <= 5 ? "medium" : "hard") : diff;
+
+    const marks = { X: [], O: [] };
+    let turn = "X";
+    let finished = false;
+    let winLine = null;
+    let winner = null;
+    let movesCount = 0;
+
+    const statsEl = document.getElementById("solo-stats");
+    const renderPips = (arr, cls) => [0,1,2].map(i => `<span class="ttt-pip ${i < arr.length ? cls : ""}"></span>`).join("");
+
+    const updateTopStats = () => {
+      if (isFriend) {
+        statsEl.innerHTML = `<span>1v1</span><span>INFINITE</span><span>${turn}'s Turn</span>`;
+      } else if (isSolo) {
+        statsEl.innerHTML = `<span>LVL <strong>${lvl}/10</strong></span><span>${tier.toUpperCase()}</span><span>${turn === "X" ? "YOUR TURN" : "AI"}</span>`;
+      } else {
+        statsEl.innerHTML = `<span>BOT <strong>${diff.toUpperCase()}</strong></span><span>INFINITE</span><span>${turn === "X" ? "YOUR TURN" : "AI"}</span>`;
+      }
+    };
+
+    const shell = document.createElement("div");
+    shell.className = isFriend ? "ttt-friend-shell" : "ttt-wrap";
+
+    const topBarHtml = isFriend
+      ? `<div class="ttt-friend-bar rotated">
+           <div class="ttt-side-pill" id="ttt-pill-o"><span>P2 • O</span><div class="ttt-pips" id="ttt-pips-o"></div></div>
+         </div>`
+      : `<div class="ttt-turn-bar">
+           <div class="ttt-side-pill" id="ttt-pill-x"><span>YOU • X</span><div class="ttt-pips" id="ttt-pips-x"></div></div>
+           <div class="ttt-side-pill" id="ttt-pill-o"><span>${isSolo ? `AI L${lvl}` : "BOT"} • O</span><div class="ttt-pips" id="ttt-pips-o"></div></div>
+         </div>`;
+
+    const bottomBarHtml = isFriend
+      ? `<div class="ttt-friend-bar">
+           <div class="ttt-side-pill" id="ttt-pill-x"><span>P1 • X</span><div class="ttt-pips" id="ttt-pips-x"></div></div>
+         </div>`
+      : `<div class="ttt-hint">Max 3 marks each • Oldest vanishes on 4th move</div>`;
+
+    shell.innerHTML = `
+      ${topBarHtml}
+      <div class="ttt-grid" id="ttt-grid">
+        ${Array.from({ length: 9 }, (_, i) => `<button class="ttt-cell" data-idx="${i}" aria-label="Cell ${i + 1}"></button>`).join("")}
+      </div>
+      ${bottomBarHtml}
+    `;
+    board.appendChild(shell);
+
+    const gridEl = shell.querySelector("#ttt-grid");
+    const pillX = shell.querySelector("#ttt-pill-x");
+    const pillO = shell.querySelector("#ttt-pill-o");
+    const pipsX = shell.querySelector("#ttt-pips-x");
+    const pipsO = shell.querySelector("#ttt-pips-o");
+
+    const draw = () => {
+      updateTopStats();
+      pillX.className = "ttt-side-pill" + (!finished && turn === "X" ? " active-x" : "");
+      pillO.className = "ttt-side-pill" + (!finished && turn === "O" ? " active-o" : "");
+      pipsX.innerHTML = renderPips(marks.X, "on-x");
+      pipsO.innerHTML = renderPips(marks.O, "on-o");
+
+      const agingX = !finished && turn === "X" && marks.X.length === 3 ? marks.X[0] : -1;
+      const agingO = !finished && turn === "O" && marks.O.length === 3 ? marks.O[0] : -1;
+
+      for (let i = 0; i < 9; i++) {
+        const cell = gridEl.children[i];
+        const hasX = marks.X.includes(i);
+        const hasO = marks.O.includes(i);
+        const owner = hasX ? "X" : hasO ? "O" : "";
+
+        cell.classList.toggle("occupied", owner !== "");
+        cell.classList.toggle("aging", i === agingX || i === agingO);
+        cell.classList.toggle("win-x", !!(winLine && winner === "X" && winLine.includes(i)));
+        cell.classList.toggle("win-o", !!(winLine && winner === "O" && winLine.includes(i)));
+
+        if (cell.dataset.owner !== owner) {
+          cell.dataset.owner = owner;
+          cell.innerHTML = owner ? TTT_SVG[owner] : "";
+        }
+      }
+    };
+
+    const completeMatch = (who) => {
+      finished = true;
+      winner = who;
+      winLine = tttGetWinLine(marks[who]);
+      draw();
+      clearRuntimeTimers();
+
+      const playerWon = isFriend ? true : who === "X";
+      if (!isFriend) {
+        if (who === "X") recordWinStreak();
+        else resetWinStreak();
+      }
+
+      if (who === "X" && !isFriend) {
+        State.best.ttt_wins = (State.best.ttt_wins || 0) + 1;
+        if (isSolo && State.levels.tic_tac_toe < 10) State.levels.tic_tac_toe++;
+        saveState();
+      }
+
+      const reward = isFriend ? 25 : (who === "X" ? (tier === "hard" ? 50 : tier === "medium" ? 36 : 26) : 10);
+      addCoins(reward);
+      if (playerWon) { Sound.playWin(); burstConfetti(105); }
+      else Sound.playLose();
+
+      const showAdAfter = AdManager.trackCompletion();
+      const title = isFriend
+        ? (who === "X" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!")
+        : (who === "X" ? "YOU WIN!" : "AI WINS");
+
+      setTimeout(() => openResultModal({
+        title,
+        isWin: playerWon,
+        coinsEarned: reward,
+        stats: [
+          { val: String(movesCount), lbl: "MOVES" },
+          { val: `+${reward}`, lbl: "COINS" },
+          { val: isSolo ? `LVL ${lvl}` : (isFriend ? (who === "X" ? "P1" : "P2") : diff.toUpperCase()), lbl: isSolo ? "LADDER" : "MODE" }
+        ],
+        primaryText: isSolo && who === "X" ? "NEXT" : "REMATCH",
+        bonusLabel: playerWon ? `2X COINS (+${reward})` : "REMATCH BONUS (+25)",
+        bonusReward: () => addCoins(playerWon ? reward : 25),
+        onPrimary: () => maybeShowInterstitial(showAdAfter, () => {
+          if (isSolo) startSoloGame("tic_tac_toe");
+          else if (isFriend) startTTTFriend();
+          else startTTTBot(diff);
+        })
+      }), 440);
+    };
+
+    const place = (idx, silentSound = false) => {
+      if (finished) return;
+      if (marks.X.includes(idx) || marks.O.includes(idx)) {
+        if (!silentSound) Sound.playWrong();
+        return;
+      }
+      const arr = marks[turn];
+      if (arr.length >= 3) {
+        arr.shift(); // Vanish oldest mark
+        if (!silentSound) Sound.playGlassTap();
+      }
+      arr.push(idx);
+      movesCount++;
+      if (!silentSound) Sound.playMatch(Math.min(6, movesCount));
+
+      if (tttGetWinLine(arr)) {
+        completeMatch(turn);
+        return;
+      }
+
+      turn = turn === "X" ? "O" : "X";
+      draw();
+
+      if (!isFriend && turn === "O") {
+        const delay = tier === "hard" ? 560 : tier === "medium" ? 680 : 760;
+        botTimer = setTimeout(() => {
+          if (finished) return;
+          const botMove = tttPickBotMove(marks, "O", tier);
+          if (botMove >= 0) place(botMove, false);
+        }, delay);
+      }
+    };
+
+    gridEl.querySelectorAll(".ttt-cell").forEach(cell => {
+      cell.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (finished) return;
+        if (!isFriend && turn !== "X") return;
+        place(Number(cell.dataset.idx), false);
+      });
+    });
+
+    footer.innerHTML = isFriend
+      ? `<div class="ttt-hint">Sit face-to-face • Oldest mark vanishes on 4th</div>`
+      : `<div class="ttt-hint">${isSolo ? `Level ${lvl}/10 • ` : ""}Beat the bot before it lines up 3</div>`;
+
+    soloSession = { type: "tic_tac_toe", mode, diff, finished: false };
+    draw();
+  }
+
+  function startTTTBot(diff = State.botDiff) {
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("solo");
+    document.getElementById("solo-title").textContent = "Tic-Tac-Toe Pro";
+    const board = document.getElementById("solo-board");
+    const footer = document.getElementById("solo-footer");
+    board.innerHTML = ""; footer.innerHTML = "";
+    launchInfiniteTTT(board, footer, { mode: "bot", diff });
+  }
+
+  function startTTTFriend() {
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("solo");
+    document.getElementById("solo-title").textContent = "Tic-Tac-Toe 1v1";
+    const board = document.getElementById("solo-board");
+    const footer = document.getElementById("solo-footer");
+    board.innerHTML = ""; footer.innerHTML = "";
+    launchInfiniteTTT(board, footer, { mode: "friend" });
+  }
+
+  /* ============================================================
      9. 1v1 DUEL MODE (OFFLINE SPLIT-SCREEN & SMART AI BOT)
      ============================================================ */
   function startDuel(opponent, gameKey = State.selectedGame) {
+    if (gameKey === "tic_tac_toe") {
+      if (opponent === "friend") startTTTFriend();
+      else startTTTBot(State.botDiff);
+      return;
+    }
+
     clearRuntimeTimers();
     closeAllModals();
     showScreen("duel");
@@ -3014,6 +3693,10 @@
 
     const isBot = duelSession.opponent === "bot";
     const playerWon = winner === "p1" || !isBot;
+    if (isBot) {
+      if (winner === "p1") recordWinStreak();
+      else resetWinStreak();
+    }
     const reward = winner === "p1" ? (isBot ? (duelSession.diff === "hard" ? 55 : duelSession.diff === "medium" ? 40 : 28) : 30) : 10;
 
     if (playerWon) {
@@ -3467,7 +4150,22 @@
     startDuel("bot", State.selectedGame);
   };
 
-  document.querySelectorAll("#diff-row .diff-pill").forEach(btn => {
+  document.getElementById("mode-pick-solo").onclick = () => {
+    Sound.playClick();
+    startSoloGame(State.selectedGame);
+  };
+
+  document.getElementById("mode-pick-bot").onclick = () => {
+    Sound.playClick();
+    startDuel("bot", State.selectedGame);
+  };
+
+  document.getElementById("mode-pick-friend").onclick = () => {
+    Sound.playClick();
+    startDuel("friend", State.selectedGame);
+  };
+
+  document.querySelectorAll("#diff-row .diff-pill, #mode-diff-row .diff-pill").forEach(btn => {
     btn.onclick = () => {
       Sound.playClick();
       State.botDiff = btn.dataset.diff;
@@ -3517,7 +4215,16 @@
   });
 
   document.getElementById("solo-home-btn").onclick = () => { Sound.playClick(); goHome(); };
-  document.getElementById("solo-restart-btn").onclick = () => { Sound.playClick(); startSoloGame(State.selectedGame); };
+  document.getElementById("solo-restart-btn").onclick = () => {
+    Sound.playClick();
+    if (soloSession && soloSession.type === "tic_tac_toe") {
+      if (soloSession.mode === "friend") startTTTFriend();
+      else if (soloSession.mode === "bot") startTTTBot(soloSession.diff);
+      else startSoloGame("tic_tac_toe");
+    } else {
+      startSoloGame(State.selectedGame);
+    }
+  };
   document.getElementById("duel-home-btn").onclick = () => { Sound.playClick(); goHome(); };
   document.getElementById("duel-reset-btn").onclick = () => {
     if (!duelSession) return;
