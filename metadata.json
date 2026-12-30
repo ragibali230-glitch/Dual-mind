@@ -1,0 +1,6 @@
+{
+  "name": "DuelMind",
+  "description": "Play Solo. Challenge Friends. Offline minimalist tactile puzzle duels featuring Color Sort, Speed Tap, and Memory Match.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

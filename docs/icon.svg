@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <rect width="100" height="100" rx="22" fill="#0F172A"/>
+  <defs>
+    <linearGradient id="dmLeft" x1="14" y1="12" x2="48" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDE68A"/>
+      <stop offset="0.5" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="dmRight" x1="86" y1="12" x2="52" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BAE6FD"/>
+      <stop offset="0.5" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#0369A1"/>
+    </linearGradient>
+  </defs>
+  <path d="M46 13 L25 26 L16 49 L46 86 L46 60 L34 48 L46 37 Z" fill="url(#dmLeft)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M46 37 L27 49 L46 60 Z" fill="rgba(255,255,255,0.2)"/>
+  <path d="M54 13 L75 26 L84 49 L54 86 L54 60 L66 48 L54 37 Z" fill="url(#dmRight)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M54 37 L73 49 L54 60 Z" fill="rgba(255,255,255,0.2)"/>
+  <rect x="48.5" y="18" width="3" height="64" rx="1.5" fill="rgba(255,255,255,0.16)"/>
+</svg>
