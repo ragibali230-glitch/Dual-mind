@@ -1,0 +1,4272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0F172A" />
+<meta name="description" content="DuelMind — Play Solo. Challenge Friends. Offline minimalist tactile puzzle duels." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="DuelMind" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>DuelMind</title>
+<style>
+  /* ============================================================
+     SECTION: CSS — Minimalist Tactile Dark-Matte Design System
+     100% Offline • Relative Paths Only • GitHub Pages PWA Ready
+     ============================================================ */
+  :root {
+    --bg-deep: #0F172A;
+    --bg-mid: #162033;
+    --bg-top: #1E293B;
+    --surface: #1B273D;
+    --surface-elevated: #23324D;
+    --surface-pressed: #141E30;
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
+
+    --amber: #F59E0B;
+    --amber-light: #FBBF24;
+    --amber-dark: #B45309;
+    --cyan: #38BDF8;
+    --cyan-light: #7DD3FC;
+    --cyan-dark: #0369A1;
+    --emerald: #10B981;
+    --emerald-dark: #047857;
+    --coral: #F43F5E;
+    --coral-dark: #BE123C;
+    --violet: #A78BFA;
+
+    --banner-h: 54px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* Ambient dark matte texture backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 18%, rgba(245, 158, 11, 0.09), transparent 42%),
+      radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.09), transparent 44%),
+      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.05), transparent 50%),
+      linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ============================================================
+     SCREENS
+     ============================================================ */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transform: scale(0.985);
+    transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-out);
+  }
+
+  .screen.active {
+    display: flex;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ============================================================
+     TOP BAR (HOME)
+     ============================================================ */
+  .home-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) 16px 8px;
+    flex-shrink: 0;
+  }
+
+  .coin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #24334C 0%, #192538 100%);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+    color: #FEF3C7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coin-pill.bump {
+    animation: coinBump 0.4s var(--ease-spring);
+  }
+
+  @keyframes coinBump {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .streak-pill {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3B2219 0%, #24140F 100%);
+    border: 1px solid rgba(251, 146, 60, 0.42);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    font-weight: 800;
+    font-size: 15px;
+    color: #FDBA74;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .streak-pill.show {
+    display: inline-flex;
+  }
+
+  .streak-pill.bump {
+    animation: coinBump 0.4s var(--ease-spring);
+  }
+
+  .corner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(180deg, #25344E 0%, #192438 100%);
+    box-shadow: 0 4px 0 #0C1322, 0 8px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), background 0.15s;
+  }
+
+  .icon-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0C1322, 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  .icon-btn.muted {
+    color: var(--text-dim);
+  }
+
+  .icon-btn.sm {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  /* ============================================================
+     HOME CENTER
+     ============================================================ */
+  .home-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 24px 20px;
+    gap: 28px;
+  }
+
+  .brand-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .brand-emblem {
+    width: 96px;
+    height: 96px;
+    filter: drop-shadow(0 16px 26px rgba(0,0,0,0.48));
+    animation: heroFloat 4.2s ease-in-out infinite;
+  }
+
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .brand-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    background: linear-gradient(100deg, #FDE68A 0%, #FFFFFF 46%, #BAE6FD 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.1;
+  }
+
+  .brand-tagline {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .selected-game-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 2px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--cyan-light);
+    text-transform: uppercase;
+  }
+
+  /* Strictly 3 Large Tactile 3D-Feel Buttons */
+  .home-buttons {
+    width: 100%;
+    max-width: 316px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .btn-3d {
+    width: 100%;
+    height: 64px;
+    border: none;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), filter 0.15s;
+  }
+
+  .btn-3d:active {
+    transform: translateY(5px);
+  }
+
+  .btn-play {
+    background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 55%, #0284C7 100%);
+    box-shadow: 0 6px 0 #075985, 0 14px 24px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255,255,255,0.38);
+    color: #082F49;
+  }
+  .btn-play:active {
+    box-shadow: 0 1px 0 #075985, 0 4px 10px rgba(14, 165, 233, 0.22);
+  }
+
+  .btn-duel {
+    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 58%, #D97706 100%);
+    box-shadow: 0 6px 0 #92400E, 0 14px 24px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255,255,255,0.45);
+    color: #451A03;
+  }
+  .btn-duel:active {
+    box-shadow: 0 1px 0 #92400E, 0 4px 10px rgba(245, 158, 11, 0.2);
+  }
+
+  .btn-games {
+    background: linear-gradient(180deg, #2D3F5E 0%, #1F2E47 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 6px 0 #0B1220, 0 12px 22px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.15);
+    color: var(--text-main);
+  }
+  .btn-games:active {
+    box-shadow: 0 1px 0 #0B1220, 0 4px 8px rgba(0,0,0,0.3);
+  }
+
+  .btn-emerald {
+    background: linear-gradient(180deg, #34D399 0%, #10B981 60%, #059669 100%);
+    box-shadow: 0 5px 0 #065F46, 0 10px 20px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255,255,255,0.35);
+    color: #022C22;
+  }
+  .btn-emerald:active {
+    box-shadow: 0 1px 0 #065F46;
+  }
+
+  .btn-sm {
+    height: 48px;
+    font-size: 14px;
+    border-radius: 14px;
+    letter-spacing: 0.7px;
+  }
+
+  .btn-subtle {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 0 #0D1526, inset 0 1px 0 rgba(255,255,255,0.1);
+    color: var(--text-main);
+  }
+  .btn-subtle:active {
+    box-shadow: 0 1px 0 #0D1526;
+  }
+
+  .btn-danger {
+    background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+    box-shadow: 0 4px 0 #881337, inset 0 1px 0 rgba(255,255,255,0.28);
+    color: #FFF1F2;
+  }
+  .btn-danger:active {
+    box-shadow: 0 1px 0 #881337;
+  }
+
+  /* ============================================================
+     SOLO GAME SCREEN
+     ============================================================ */
+  .solo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .solo-hud-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hud-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-main);
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-stats span strong {
+    color: var(--amber-light);
+  }
+
+  .solo-board-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    position: relative;
+  }
+
+  .solo-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 14px 12px;
+  }
+
+  .action-chip {
+    min-width: 82px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(180deg, #263652 0%, #192539 100%);
+    box-shadow: 0 4px 0 #0B1220, inset 0 1px 0 rgba(255,255,255,0.12);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+  }
+
+  .action-chip:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0B1220;
+  }
+
+  .action-chip:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .action-chip.ad-boost {
+    background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+    border-color: rgba(254, 243, 199, 0.35);
+    box-shadow: 0 4px 0 #92400E, 0 8px 16px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255,255,255,0.45);
+    color: #451A03;
+  }
+
+  /* ============================================================
+     1v1 DUEL SPLIT-SCREEN
+     ============================================================ */
+  #screen-duel {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .duel-arena {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 6px 12px;
+  }
+
+  .duel-arena.top {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, rgba(15, 23, 42, 0) 100%);
+  }
+
+  .duel-arena.bottom {
+    background: linear-gradient(0deg, rgba(56, 189, 248, 0.07) 0%, rgba(15, 23, 42, 0) 100%);
+  }
+
+  .duel-arena.rotated {
+    transform: rotate(180deg);
+  }
+
+  .duel-arena-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 4px;
+    flex-shrink: 0;
+  }
+
+  .player-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+
+  .player-badge.p1 {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan-light);
+  }
+
+  .player-badge.p2 {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--amber-light);
+  }
+
+  .mini-tool-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .mini-tool-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  .duel-board {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Slim Central Divider */
+  .duel-divider {
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    background: linear-gradient(180deg, #0C1322 0%, #162033 50%, #0C1322 100%);
+    border-top: 1px solid rgba(245, 158, 11, 0.28);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 0 20px rgba(0,0,0,0.45);
+    z-index: 4;
+  }
+
+  .divider-score {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    min-width: 68px;
+  }
+
+  .divider-score.p2 { color: var(--amber-light); }
+  .divider-score.p1 { color: var(--cyan-light); justify-content: flex-end; }
+
+  .divider-progress {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+    display: flex;
+    position: relative;
+  }
+
+  .dp-bar {
+    height: 100%;
+    transition: width 0.25s var(--ease-out);
+  }
+  .dp-bar.p2 { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+  .dp-bar.p1 { background: linear-gradient(90deg, #0EA5E9, #38BDF8); margin-left: auto; }
+
+  .divider-center-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .divider-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.07);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .divider-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  /* ============================================================
+     GAME 1: COLOR SORT (LIQUID GLASS)
+     ============================================================ */
+  .cs-rack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px 14px;
+    max-width: 440px;
+    width: 100%;
+    padding: 8px 4px;
+  }
+
+  .cs-rack.compact {
+    gap: 10px 8px;
+    max-width: 380px;
+    padding: 2px;
+  }
+
+  .tube-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s var(--ease-spring);
+  }
+
+  .tube-slot.selected {
+    transform: translateY(-14px) scale(1.045);
+    z-index: 3;
+  }
+
+  .tube-slot.pouring {
+    animation: tubePulse 0.34s var(--ease-spring);
+  }
+
+  .tube-slot.error {
+    animation: shakeX 0.34s ease;
+  }
+
+  @keyframes tubePulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.06, 0.96); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  .tube-rim {
+    width: 62px;
+    height: 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(203,213,225,0.18) 100%);
+    border: 1.5px solid rgba(255,255,255,0.38);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    position: relative;
+    z-index: 2;
+    margin-bottom: -2px;
+  }
+
+  .tube-body {
+    width: 54px;
+    height: 152px;
+    border-radius: 4px 4px 27px 27px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 26%, rgba(15,23,42,0.22) 72%, rgba(255,255,255,0.12) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-top: none;
+    box-shadow:
+      0 14px 24px rgba(0,0,0,0.42),
+      inset 0 -8px 14px rgba(255,255,255,0.08),
+      inset 4px 0 8px rgba(255,255,255,0.14),
+      inset -4px 0 8px rgba(0,0,0,0.25);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 4px;
+    gap: 0;
+  }
+
+  .tube-slot.selected .tube-body {
+    border-color: rgba(255,255,255,0.72);
+    box-shadow:
+      0 20px 30px rgba(0,0,0,0.5),
+      0 0 18px rgba(56, 189, 248, 0.35),
+      inset 4px 0 10px rgba(255,255,255,0.22);
+  }
+
+  .tube-slot.solved .tube-body {
+    border-color: rgba(52, 211, 153, 0.78);
+    box-shadow:
+      0 12px 24px rgba(0,0,0,0.42),
+      0 0 16px rgba(16, 185, 129, 0.35),
+      inset 4px 0 8px rgba(255,255,255,0.2);
+  }
+
+  .tube-cork {
+    position: absolute;
+    top: -10px;
+    width: 36px;
+    height: 14px;
+    border-radius: 5px 5px 3px 3px;
+    background: linear-gradient(180deg, #D9A066 0%, #A9713D 100%);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.25s, transform 0.3s var(--ease-spring);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .tube-slot.solved .tube-cork {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Specular glass highlight streak */
+  .tube-body::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 18px;
+    left: 7px;
+    width: 6px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.12) 65%, rgba(255,255,255,0.0) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .liquid-layer {
+    width: 100%;
+    height: 23.5%;
+    position: relative;
+    transition: transform 0.2s var(--ease-out), opacity 0.2s;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    animation: liquidRise 0.22s var(--ease-out);
+  }
+
+  @keyframes liquidRise {
+    from { transform: scaleY(0.2); opacity: 0.6; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+
+  .liquid-layer:first-child {
+    border-radius: 0 0 22px 22px;
+    height: 26%;
+  }
+
+  .liquid-layer.top-surface::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.34);
+  }
+
+  /* Compact tube sizing for 1v1 Duel halves */
+  .cs-rack.compact .tube-rim {
+    width: 44px;
+    height: 7px;
+  }
+
+  .cs-rack.compact .tube-body {
+    width: 38px;
+    height: 112px;
+    border-radius: 3px 3px 19px 19px;
+    padding: 3px;
+  }
+
+  .cs-rack.compact .tube-body::after {
+    left: 5px;
+    width: 4px;
+  }
+
+  .cs-rack.compact .liquid-layer:first-child {
+    border-radius: 0 0 15px 15px;
+  }
+
+  .cs-rack.compact .tube-cork {
+    width: 26px;
+    height: 10px;
+    top: -7px;
+  }
+
+  /* ============================================================
+     GAME 2: SPEED TAP (CERAMIC TILES)
+     ============================================================ */
+  .st-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .st-next-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .st-next-pill strong {
+    font-size: 15px;
+    color: var(--amber-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .st-grid {
+    display: grid;
+    gap: 9px;
+    width: 100%;
+    max-width: 344px;
+  }
+
+  .st-grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .st-grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+  .st-grid.compact {
+    gap: 5px;
+    max-width: min(214px, 28dvh);
+  }
+
+  .ceramic-tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: linear-gradient(180deg, #F1F5F9 0%, #CBD5E1 100%);
+    box-shadow:
+      0 5px 0 #64748B,
+      0 9px 16px rgba(0,0,0,0.34),
+      inset 0 2px 1px rgba(255,255,255,0.85);
+    color: #0F172A;
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.09s var(--ease-out), box-shadow 0.09s var(--ease-out), opacity 0.18s, background 0.18s;
+  }
+
+  .st-grid.g5 .ceramic-tile {
+    font-size: 18px;
+    border-radius: 11px;
+    box-shadow: 0 4px 0 #64748B, 0 7px 12px rgba(0,0,0,0.3), inset 0 2px 1px rgba(255,255,255,0.85);
+  }
+
+  .st-grid.compact .ceramic-tile {
+    font-size: 18px;
+    border-radius: 10px;
+    box-shadow: 0 4px 0 #64748B, 0 6px 10px rgba(0,0,0,0.32), inset 0 1px 1px rgba(255,255,255,0.85);
+  }
+
+  .ceramic-tile:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #64748B, 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .ceramic-tile.done {
+    background: linear-gradient(180deg, rgba(16,185,129,0.22) 0%, rgba(5,150,105,0.14) 100%);
+    border-color: rgba(52,211,153,0.35);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+    color: rgba(167,243,208,0.55);
+    transform: translateY(4px);
+    pointer-events: none;
+  }
+
+  .ceramic-tile.wrong {
+    animation: tileError 0.34s ease;
+    background: linear-gradient(180deg, #FECDD3 0%, #FB7185 100%);
+    color: #881337;
+  }
+
+  @keyframes tileError {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    55% { transform: translateX(5px); }
+    80% { transform: translateX(-3px); }
+  }
+
+  /* ============================================================
+     GAME 3: MEMORY MATCH (3D CARD FLIP)
+     ============================================================ */
+  .mm-grid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    max-width: 356px;
+    perspective: 900px;
+  }
+
+  .mm-grid.c4x3 { grid-template-columns: repeat(4, 1fr); }
+  .mm-grid.c3x4 { grid-template-columns: repeat(3, 1fr); max-width: 286px; }
+  .mm-grid.c4x4 { grid-template-columns: repeat(4, 1fr); }
+  .mm-grid.c4x5 { grid-template-columns: repeat(4, 1fr); max-width: 326px; gap: 8px; }
+
+  .mm-grid.compact {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    max-width: min(276px, 39dvh);
+  }
+
+  .mem-card {
+    aspect-ratio: 1 / 1.06;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.36s var(--ease-spring);
+  }
+
+  .mm-grid.compact .mem-card {
+    aspect-ratio: 1 / 0.94;
+  }
+
+  .mem-card.flipped, .mem-card.matched {
+    transform: rotateY(180deg);
+  }
+
+  .mem-card.wrong-shake {
+    animation: flipShake 0.35s ease;
+  }
+
+  @keyframes flipShake {
+    0%, 100% { transform: rotateY(180deg) translateX(0); }
+    25% { transform: rotateY(180deg) translateX(-4px); }
+    55% { transform: rotateY(180deg) translateX(4px); }
+  }
+
+  .mem-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mm-grid.compact .mem-face {
+    border-radius: 10px;
+  }
+
+  .mem-back {
+    background: linear-gradient(155deg, #2C3E5C 0%, #1B273C 100%);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    box-shadow: 0 5px 0 #0B1220, 0 8px 14px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+
+  .mem-back::after {
+    content: "";
+    width: 44%;
+    height: 44%;
+    border-radius: 8px;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    transform: rotate(45deg);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .mem-front {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+    border: 2px solid rgba(255,255,255,0.6);
+    box-shadow: 0 5px 0 #94A3B8, 0 10px 18px rgba(0,0,0,0.32);
+  }
+
+  .mem-card.matched .mem-front {
+    background: linear-gradient(180deg, #ECFDF5 0%, #A7F3D0 100%);
+    border-color: #34D399;
+    box-shadow: 0 4px 0 #059669, 0 0 16px rgba(16, 185, 129, 0.38);
+  }
+
+  .mem-front svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  /* ============================================================
+     MODALS & OVERLAYS
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 11, 20, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 40;
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-out);
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 344px;
+    background: linear-gradient(180deg, #213049 0%, #151F31 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px;
+    padding: 22px 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(14px) scale(0.96);
+    transition: transform 0.26s var(--ease-spring);
+  }
+
+  .modal-backdrop.open .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  /* Duel Selector Cards */
+  .mode-card {
+    width: 100%;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: linear-gradient(180deg, #273754 0%, #1B273D 100%);
+    box-shadow: 0 5px 0 #0D1526, inset 0 1px 0 rgba(255,255,255,0.12);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .mode-card:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0D1526;
+  }
+
+  .mode-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mode-icon-box.friend {
+    background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(56,189,248,0.28));
+    border: 1px solid rgba(251,191,36,0.35);
+    color: var(--amber-light);
+  }
+
+  .mode-icon-box.bot {
+    background: rgba(56,189,248,0.2);
+    border: 1px solid rgba(56,189,248,0.38);
+    color: var(--cyan-light);
+  }
+
+  .mode-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .mode-card-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .diff-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .diff-pill {
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .diff-pill.active {
+    background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+    color: #082F49;
+    border-color: rgba(186,230,253,0.5);
+    box-shadow: 0 3px 0 #075985;
+  }
+
+  /* Games Grid */
+  .games-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .game-tile {
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: linear-gradient(180deg, #25344F 0%, #192438 100%);
+    box-shadow: 0 4px 0 #0B1220;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: transform 0.1s, border-color 0.15s;
+  }
+
+  .game-tile:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0B1220;
+  }
+
+  .game-tile.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 4px 0 #075985, 0 0 18px rgba(56,189,248,0.22);
+  }
+
+  .game-tile-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .game-tile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .game-tile-name {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .game-tile-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .game-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--cyan);
+    color: #082F49;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-tile.selected .game-check {
+    display: flex;
+  }
+
+  /* Settings Rows */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .setting-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .toggle {
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    background: #334155;
+    border: 1px solid rgba(255,255,255,0.12);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #F8FAFC;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    transition: transform 0.22s var(--ease-spring);
+  }
+
+  .toggle.on {
+    background: var(--emerald);
+  }
+
+  .toggle.on::after {
+    transform: translateX(24px);
+  }
+
+  /* Result / Win Overlay */
+  .result-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+    box-shadow: 0 12px 28px rgba(245,158,11,0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #451A03;
+    animation: badgePop 0.45s var(--ease-spring);
+  }
+
+  .result-badge.lose {
+    background: linear-gradient(135deg, #475569 0%, #334155 100%);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+    color: #E2E8F0;
+  }
+
+  @keyframes badgePop {
+    0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .result-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .stat-box {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--amber-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* ============================================================
+     SIMULATED ADMOB OVERLAYS
+     ============================================================ */
+  .ad-banner-strip {
+    flex: 0 0 calc(var(--banner-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    width: 100%;
+    background: linear-gradient(180deg, #0B1220 0%, #070C16 100%);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 15;
+  }
+
+  .ad-tag {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: var(--amber-light);
+    text-transform: uppercase;
+  }
+
+  .ad-banner-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+  }
+
+  .ad-fullscreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 18, 0.94);
+    backdrop-filter: blur(12px);
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .ad-fullscreen.open {
+    display: flex;
+  }
+
+  .ad-ring-wrap {
+    width: 96px;
+    height: 96px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ad-ring-num {
+    font-size: 32px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--amber-light);
+  }
+
+  .ad-ring-svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  .ad-sim-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .ad-sim-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    max-width: 260px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: max(68px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translate(-50%, -18px);
+    background: rgba(16, 185, 129, 0.95);
+    color: #022C22;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.25s var(--ease-spring);
+    z-index: 90;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ============================================================
+     GAME 4: TIC-TAC-TOE PRO (INFINITE 3-MARK MODE)
+     ============================================================ */
+  .ttt-wrap {
+    width: 100%;
+    max-width: 346px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ttt-turn-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ttt-side-pill {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: all 0.2s var(--ease-out);
+  }
+
+  .ttt-side-pill.active-x {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: var(--cyan-light);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  }
+
+  .ttt-side-pill.active-o {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.65);
+    color: var(--amber-light);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+  }
+
+  .ttt-pips {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ttt-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .ttt-pip.on-x { background: var(--cyan); }
+  .ttt-pip.on-o { background: var(--amber); }
+
+  .ttt-grid {
+    width: 100%;
+    max-width: 318px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.7) 0%, rgba(11,18,32,0.86) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 4px 18px rgba(0,0,0,0.48), 0 14px 32px rgba(0,0,0,0.34);
+  }
+
+  .ttt-cell {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #25344E 0%, #192438 100%);
+    box-shadow: 0 5px 0 #0B1220, inset 0 1px 0 rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), background 0.2s, border-color 0.2s;
+  }
+
+  .ttt-cell:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #0B1220;
+  }
+
+  .ttt-cell.occupied {
+    cursor: default;
+  }
+
+  .ttt-cell.occupied:active {
+    transform: none;
+    box-shadow: 0 5px 0 #0B1220, inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+
+  .ttt-cell svg {
+    width: 58%;
+    height: 58%;
+    animation: tttPop 0.24s var(--ease-spring);
+  }
+
+  @keyframes tttPop {
+    0% { transform: scale(0.35); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .ttt-cell.aging {
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.34);
+  }
+
+  .ttt-cell.aging svg {
+    animation: tttFadePulse 1.15s ease-in-out infinite;
+  }
+
+  @keyframes tttFadePulse {
+    0%, 100% { opacity: 0.34; transform: scale(0.84); }
+    50% { opacity: 0.62; transform: scale(0.92); }
+  }
+
+  .ttt-cell.win-x {
+    background: linear-gradient(180deg, rgba(56,189,248,0.28) 0%, rgba(2,132,199,0.24) 100%);
+    border-color: #7DD3FC;
+    box-shadow: 0 5px 0 #075985, 0 0 22px rgba(56,189,248,0.45);
+  }
+
+  .ttt-cell.win-o {
+    background: linear-gradient(180deg, rgba(245,158,11,0.28) 0%, rgba(217,119,6,0.24) 100%);
+    border-color: #FDE68A;
+    box-shadow: 0 5px 0 #92400E, 0 0 22px rgba(245,158,11,0.45);
+  }
+
+  .ttt-hint {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Face-to-Face Friend Tic-Tac-Toe Layout */
+  .ttt-friend-shell {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .ttt-friend-bar {
+    width: 100%;
+    max-width: 344px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ttt-friend-bar.rotated {
+    transform: rotate(180deg);
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active">
+      <header class="home-topbar">
+        <div class="topbar-left">
+          <div class="coin-pill" id="home-coins-pill" aria-label="Coins">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#B45309" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="6.8" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+              <path d="M12 8v8M9.8 10.2h4.4M9.8 13.8h4.4" stroke="#78350F" stroke-width="1.7" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="coinGrad" x1="2" y1="2" x2="22" y2="22">
+                  <stop stop-color="#FDE68A"/>
+                  <stop offset="0.55" stop-color="#F59E0B"/>
+                  <stop offset="1" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span id="coin-count">120</span>
+          </div>
+          <div class="streak-pill" id="home-streak-pill" aria-label="Win Streak">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2c2.2 3.8 6 6.2 6 11a6 6 0 0 1-12 0c0-3.2 2-5.4 3.5-7.4-.2 1.6.6 2.8 1.5 3.1C11 6.2 11.4 4.1 12 2z" fill="#F97316"/>
+              <path d="M12 11.5c1.1 1.7 2.5 2.7 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.8 1.4-2.8 2.5-4.5z" fill="#FDE047"/>
+            </svg>
+            <span id="streak-count">0</span>
+          </div>
+        </div>
+        <div class="corner-actions">
+          <button class="icon-btn" id="btn-sound" aria-label="Toggle sound"></button>
+          <button class="icon-btn" id="btn-settings" aria-label="Settings">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="home-center">
+        <div class="brand-hero">
+          <svg class="brand-emblem" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <linearGradient id="dmLeft" x1="14" y1="12" x2="48" y2="88" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDE68A"/>
+                <stop offset="0.5" stop-color="#F59E0B"/>
+                <stop offset="1" stop-color="#B45309"/>
+              </linearGradient>
+              <linearGradient id="dmRight" x1="86" y1="12" x2="52" y2="88" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#BAE6FD"/>
+                <stop offset="0.5" stop-color="#38BDF8"/>
+                <stop offset="1" stop-color="#0369A1"/>
+              </linearGradient>
+            </defs>
+            <path d="M46 13 L25 26 L16 49 L46 86 L46 60 L34 48 L46 37 Z" fill="url(#dmLeft)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M46 37 L27 49 L46 60 Z" fill="rgba(255,255,255,0.2)"/>
+            <path d="M54 13 L75 26 L84 49 L54 86 L54 60 L66 48 L54 37 Z" fill="url(#dmRight)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M54 37 L73 49 L54 60 Z" fill="rgba(255,255,255,0.2)"/>
+            <rect x="48.5" y="18" width="3" height="64" rx="1.5" fill="rgba(255,255,255,0.16)"/>
+          </svg>
+          <h1 class="brand-title">DuelMind</h1>
+          <p class="brand-tagline">Play Solo. Challenge Friends.</p>
+          <div class="selected-game-chip" id="selected-game-chip">Color Sort • LVL 1</div>
+        </div>
+
+        <div class="home-buttons">
+          <button class="btn-3d btn-play" id="btn-play">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 4.8v14.4a1 1 0 0 0 1.53.85l11.4-7.2a1 1 0 0 0 0-1.7L8.53 3.95A1 1 0 0 0 7 4.8z"/>
+            </svg>
+            PLAY
+          </button>
+          <button class="btn-3d btn-duel" id="btn-duel">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 17.5 3 6V3h3l11.5 11.5"/>
+              <path d="m13 19 6-6"/>
+              <path d="m16 16 4 4"/>
+              <path d="M19 21l2-2"/>
+              <path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/>
+              <path d="m5 14 4 4"/>
+              <path d="m7 17-3 3"/>
+              <path d="m3 19 2 2"/>
+            </svg>
+            1v1 DUEL
+          </button>
+          <button class="btn-3d btn-games" id="btn-games">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+            </svg>
+            GAMES
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== SOLO SCREEN ==================== -->
+    <section id="screen-solo" class="screen">
+      <header class="solo-header">
+        <button class="icon-btn sm" id="solo-home-btn" aria-label="Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+        <div class="solo-hud-center">
+          <div class="hud-title" id="solo-title">Color Sort</div>
+          <div class="hud-stats" id="solo-stats"></div>
+        </div>
+        <button class="icon-btn sm" id="solo-restart-btn" aria-label="Restart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </header>
+      <div class="solo-board-wrap" id="solo-board"></div>
+      <footer class="solo-footer" id="solo-footer"></footer>
+    </section>
+
+    <!-- ==================== 1v1 DUEL SCREEN ==================== -->
+    <section id="screen-duel" class="screen">
+      <!-- Top Arena (P2 / AI Bot) -->
+      <div class="duel-arena top rotated" id="duel-arena-top">
+        <div class="duel-arena-bar">
+          <span class="player-badge p2" id="p2-badge">P2</span>
+          <div style="display:flex;gap:6px;" id="p2-tools"></div>
+        </div>
+        <div class="duel-board" id="p2-board"></div>
+      </div>
+
+      <!-- Slim Central Divider -->
+      <div class="duel-divider">
+        <div class="divider-score p2">
+          <span id="div-p2-label">P2</span>
+          <span id="div-p2-score">0/4</span>
+        </div>
+        <div class="divider-progress">
+          <div class="dp-bar p2" id="div-p2-bar" style="width:0%"></div>
+          <div class="dp-bar p1" id="div-p1-bar" style="width:0%"></div>
+        </div>
+        <div class="divider-center-btns">
+          <button class="divider-btn" id="duel-home-btn" aria-label="Exit duel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+          <button class="divider-btn" id="duel-reset-btn" aria-label="Rematch">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="divider-score p1">
+          <span id="div-p1-score">0/4</span>
+          <span id="div-p1-label">P1</span>
+        </div>
+      </div>
+
+      <!-- Bottom Arena (P1) -->
+      <div class="duel-arena bottom" id="duel-arena-bottom">
+        <div class="duel-arena-bar">
+          <span class="player-badge p1" id="p1-badge">P1</span>
+          <div style="display:flex;gap:6px;" id="p1-tools"></div>
+        </div>
+        <div class="duel-board" id="p1-board"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Fixed Bottom AdMob Banner Strip (54px reserved safely) -->
+  <div class="ad-banner-strip" id="ad-banner">
+    <span class="ad-tag">AD</span>
+    <span class="ad-banner-text">Ad Banner Area • AdMob Ready</span>
+  </div>
+</div>
+
+<!-- ==================== MODAL: 1v1 DUEL ==================== -->
+<div class="modal-backdrop" id="modal-duel">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">1v1 Duel</div>
+      <button class="icon-btn sm" data-close="modal-duel" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <button class="mode-card" id="start-vs-friend">
+      <div class="mode-icon-box friend">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+          <line x1="6" y1="12" x2="18" y2="12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mode-card-title">VS Friend</div>
+        <div class="mode-card-sub">Offline Split-Screen (180°)</div>
+      </div>
+    </button>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="mode-card" id="start-vs-bot">
+        <div class="mode-icon-box bot">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="3"/>
+            <path d="M12 8V4M9 4h6"/>
+            <circle cx="9" cy="14" r="1.4" fill="currentColor"/>
+            <circle cx="15" cy="14" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="mode-card-title">VS AI Bot</div>
+          <div class="mode-card-sub" id="bot-sub-label">Smart Opponent • Medium</div>
+        </div>
+      </button>
+
+      <div class="diff-row" id="diff-row">
+        <button class="diff-pill" data-diff="easy">Easy</button>
+        <button class="diff-pill active" data-diff="medium">Medium</button>
+        <button class="diff-pill" data-diff="hard">Hard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: GAMES ==================== -->
+<div class="modal-backdrop" id="modal-games">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">Games</div>
+      <button class="icon-btn sm" data-close="modal-games" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="games-grid" id="games-list"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: UNIVERSAL 3-MODE SELECTOR ==================== -->
+<div class="modal-backdrop" id="modal-mode">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="mode-game-icon" style="width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;"></div>
+        <div class="modal-title" id="mode-game-title" style="font-size:17px;">Game Mode</div>
+      </div>
+      <button class="icon-btn sm" data-close="modal-mode" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <button class="mode-card" id="mode-pick-solo">
+      <div class="mode-icon-box" style="background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.4);color:#6EE7B7;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mode-card-title">SOLO</div>
+        <div class="mode-card-sub" id="mode-solo-sub">Progressive Levels • Best Saved</div>
+      </div>
+    </button>
+
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="mode-card" id="mode-pick-bot">
+        <div class="mode-icon-box bot">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="3"/>
+            <path d="M12 8V4M9 4h6"/>
+            <circle cx="9" cy="14" r="1.4" fill="currentColor"/>
+            <circle cx="15" cy="14" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="mode-card-title">VS AI BOT</div>
+          <div class="mode-card-sub" id="mode-bot-sub">Smart Opponent • Medium</div>
+        </div>
+      </button>
+      <div class="diff-row" id="mode-diff-row">
+        <button class="diff-pill" data-diff="easy">Easy</button>
+        <button class="diff-pill active" data-diff="medium">Medium</button>
+        <button class="diff-pill" data-diff="hard">Hard</button>
+      </div>
+    </div>
+
+    <button class="mode-card" id="mode-pick-friend">
+      <div class="mode-icon-box friend">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="8" r="3.2"/>
+          <circle cx="16.5" cy="9" r="2.6"/>
+          <path d="M3 19a6 6 0 0 1 12 0"/>
+          <path d="M15.5 15.2a4.5 4.5 0 0 1 5.5 3.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mode-card-title">VS FRIEND (1v1)</div>
+        <div class="mode-card-sub">Offline Split-Screen (180°)</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL: SETTINGS ==================== -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">Settings</div>
+      <button class="icon-btn sm" data-close="modal-settings" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        Sound
+      </div>
+      <div class="toggle on" id="toggle-sound" role="switch" aria-checked="true"></div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8"/></svg>
+        Vibration
+      </div>
+      <div class="toggle on" id="toggle-vibration" role="switch" aria-checked="true"></div>
+    </div>
+
+    <button class="btn-3d btn-sm btn-danger" id="btn-reset-progress" style="margin-top:4px;">
+      Reset Progress
+    </button>
+
+    <div style="text-align:center;font-size:11px;font-weight:700;letter-spacing:0.8px;color:var(--text-dim);padding-top:2px;font-variant-numeric:tabular-nums;" id="app-version-tag">
+      DuelMind v1.1.0
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: WIN / RESULT ==================== -->
+<div class="modal-backdrop" id="modal-result">
+  <div class="modal-card">
+    <div class="result-hero">
+      <div class="result-badge" id="result-badge">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </div>
+      <div class="result-title" id="result-title">WIN!</div>
+    </div>
+
+    <div class="result-stats" id="result-stats"></div>
+
+    <div class="result-actions">
+      <button class="btn-3d btn-sm btn-duel" id="btn-reward-bonus">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span id="reward-bonus-label">2X COINS</span>
+      </button>
+      <div class="result-row">
+        <button class="btn-3d btn-sm btn-subtle" id="btn-result-home">HOME</button>
+        <button class="btn-3d btn-sm btn-emerald" id="btn-result-primary">NEXT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AD SIMULATION OVERLAYS ==================== -->
+<div class="ad-fullscreen" id="ad-overlay-reward">
+  <span class="ad-tag" style="font-size:11px;padding:4px 10px;">Rewarded Video</span>
+  <div class="ad-ring-wrap">
+    <svg class="ad-ring-svg" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="42" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/>
+      <circle id="ad-ring-circle" cx="48" cy="48" r="42" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="0"/>
+    </svg>
+    <span class="ad-ring-num" id="ad-countdown">3</span>
+  </div>
+  <div class="ad-sim-title" id="ad-reward-title">Loading Reward</div>
+  <div class="ad-sim-sub" id="ad-reward-sub">Simulated AdMob Rewarded Video preview</div>
+</div>
+
+<div class="ad-fullscreen" id="ad-overlay-interstitial">
+  <span class="ad-tag" style="font-size:11px;padding:4px 10px;">Interstitial Ad</span>
+  <div style="width:80px;height:80px;border-radius:20px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);display:flex;align-items:center;justify-content:center;color:#7DD3FC;">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>
+  </div>
+  <div class="ad-sim-title">Ad Preview</div>
+  <div class="ad-sim-sub">Full-screen AdMob interstitial hook triggered every 2 completed games.</div>
+  <button class="btn-3d btn-sm btn-play" id="btn-close-interstitial" style="max-width:200px;" disabled>WAIT 2s</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ============================================================
+     APP VERSION — Bump here AND in ./sw.js (CACHE_VERSION) on push
+     Sections: 1. State • 2. SoundEngine • 3. AdManager • 4+ GameLogic
+     ============================================================ */
+  const APP_VERSION = "v1.1.0";
+  const STORAGE_KEY = "duelmind_state_v1";
+
+  const DEFAULT_STATE = {
+    coins: 120,
+    sound: true,
+    vibration: true,
+    selectedGame: "color_sort",
+    botDiff: "medium",
+    matchesCompleted: 0,
+    winStreak: 0,
+    bestStreak: 0,
+    levels: {
+      color_sort: 1,
+      speed_tap: 1,
+      memory_match: 1,
+      tic_tac_toe: 1
+    },
+    best: {
+      color_sort_moves: null,
+      speed_tap_sec: null,
+      memory_match_moves: null,
+      ttt_wins: 0
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredCloneSafe(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredCloneSafe(DEFAULT_STATE),
+        ...parsed,
+        levels: { ...DEFAULT_STATE.levels, ...(parsed.levels || {}) },
+        best: { ...DEFAULT_STATE.best, ...(parsed.best || {}) }
+      };
+    } catch {
+      return structuredCloneSafe(DEFAULT_STATE);
+    }
+  }
+
+  function structuredCloneSafe(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  const State = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(State)); } catch {}
+  }
+
+  /* ============================================================
+     2. SOUND ENGINE (Web Audio API — Zero External Files)
+     ============================================================ */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.unlocked = false;
+    }
+
+    ensure() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      this.unlocked = true;
+      return this.ctx;
+    }
+
+    vibrate(pattern) {
+      if (!State.vibration) return;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+          const ms = Array.isArray(pattern) ? pattern[0] : pattern;
+          window.AndroidBridge.vibrate(ms || 35);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(pattern);
+        }
+      } catch {}
+    }
+
+    playClick() {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.055);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.065);
+    }
+
+    playGlassTap() {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      [1180, 2360].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.03, t + 0.07);
+        gain.gain.setValueAtTime(i === 0 ? 0.09 : 0.03, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.095);
+      });
+    }
+
+    playPour(count = 1) {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const blips = Math.min(4, Math.max(1, count));
+      for (let i = 0; i < blips; i++) {
+        const s = t + i * 0.055;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const base = 310 + i * 65;
+        osc.frequency.setValueAtTime(base, s);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.65, s + 0.085);
+        gain.gain.setValueAtTime(0.001, s);
+        gain.gain.linearRampToValueAtTime(0.11, s + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.11);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(s); osc.stop(s + 0.12);
+      }
+    }
+
+    playMatch(combo = 1) {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+      const idx = Math.min(scale.length - 1, Math.max(0, combo - 1));
+      const freq = scale[idx];
+      const t = ctx.currentTime;
+      [freq, freq * 1.5].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(i === 0 ? 0.14 : 0.05, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.25);
+      });
+    }
+
+    playCompleteTube() {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const s = t + i * 0.055;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, s);
+        gain.gain.setValueAtTime(0.11, s);
+        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(s); osc.stop(s + 0.3);
+      });
+    }
+
+    playWrong() {
+      this.vibrate(40);
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      // Playful soft cartoon boing
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(680, t);
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(205, t + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(112, t + 0.26);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.29);
+    }
+
+    playWin() {
+      this.vibrate([30, 40, 60]);
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => {
+        const s = t + i * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === notes.length - 1 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, s);
+        const dur = i === notes.length - 1 ? 0.52 : 0.26;
+        gain.gain.setValueAtTime(0.15, s);
+        gain.gain.exponentialRampToValueAtTime(0.001, s + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(s); osc.stop(s + dur + 0.02);
+      });
+    }
+
+    playLose() {
+      this.vibrate(55);
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      [349.23, 311.13, 277.18].forEach((f, i) => {
+        const s = t + i * 0.16;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, s);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.9, s + 0.2);
+        gain.gain.setValueAtTime(0.12, s);
+        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(s); osc.stop(s + 0.25);
+      });
+    }
+
+    playCoin() {
+      if (!State.sound) return;
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      [987.77, 1318.51].forEach((f, i) => {
+        const s = t + i * 0.06;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, s);
+        gain.gain.setValueAtTime(0.12, s);
+        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.22);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(s); osc.stop(s + 0.23);
+      });
+    }
+  }
+
+  const Sound = new SoundEngine();
+
+  // Safely unlock AudioContext on first user interaction
+  ["pointerdown", "touchstart", "click"].forEach(evt => {
+    window.addEventListener(evt, () => Sound.ensure(), { once: true, passive: true });
+  });
+
+  /* ============================================================
+     3. ADMOB INTEGRATION MANAGER (Hooks + Simulated Preview)
+     ============================================================ */
+  window.AdManager = {
+    // Replace these with real Google AdMob Unit IDs when wiring Capacitor/Cordova/Android SDK
+    config: {
+      bannerId: "ca-app-pub-XXXXXXXXXXXXXXXX/BBBBBBBBBB",
+      interstitialId: "ca-app-pub-XXXXXXXXXXXXXXXX/IIIIIIIIII",
+      rewardedId: "ca-app-pub-XXXXXXXXXXXXXXXX/RRRRRRRRRR",
+      interstitialEvery: 2
+    },
+    isShowing: false,
+
+    init() {
+      this.showBanner();
+    },
+
+    showBanner() {
+      // Native hook: if (window.AdMobBridge) { window.AdMobBridge.showBanner(this.config.bannerId); }
+      const el = document.getElementById("ad-banner");
+      if (el) el.style.display = "flex";
+    },
+
+    hideBanner() {
+      // Native hook: if (window.AdMobBridge) { window.AdMobBridge.hideBanner(); }
+      const el = document.getElementById("ad-banner");
+      if (el) el.style.display = "none";
+    },
+
+    trackCompletion() {
+      State.matchesCompleted = (State.matchesCompleted || 0) + 1;
+      saveState();
+      if (State.matchesCompleted % this.config.interstitialEvery === 0) {
+        return true; // Caller can invoke showInterstitial after result modal closes/transitions
+      }
+      return false;
+    },
+
+    showInterstitial(onClosed) {
+      // Native hook:
+      // if (window.AdMobBridge?.showInterstitial) {
+      //   return window.AdMobBridge.showInterstitial(this.config.interstitialId, onClosed);
+      // }
+      if (this.isShowing) { onClosed && onClosed(); return; }
+      this.isShowing = true;
+      const overlay = document.getElementById("ad-overlay-interstitial");
+      const closeBtn = document.getElementById("btn-close-interstitial");
+      overlay.classList.add("open");
+      let left = 2;
+      closeBtn.disabled = true;
+      closeBtn.textContent = `WAIT ${left}s`;
+      const timer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(timer);
+          closeBtn.disabled = false;
+          closeBtn.textContent = "CONTINUE";
+        } else {
+          closeBtn.textContent = `WAIT ${left}s`;
+        }
+      }, 1000);
+      closeBtn.onclick = () => {
+        clearInterval(timer);
+        Sound.playClick();
+        overlay.classList.remove("open");
+        this.isShowing = false;
+        onClosed && onClosed();
+      };
+    },
+
+    showRewarded(onRewardCallback, label = "Reward Ready Soon") {
+      // Native hook:
+      // if (window.AdMobBridge?.showRewarded) {
+      //   return window.AdMobBridge.showRewarded(this.config.rewardedId, onRewardCallback);
+      // }
+      if (this.isShowing) return;
+      this.isShowing = true;
+      const overlay = document.getElementById("ad-overlay-reward");
+      const numEl = document.getElementById("ad-countdown");
+      const titleEl = document.getElementById("ad-reward-title");
+      const circle = document.getElementById("ad-ring-circle");
+      const circumference = 263.89;
+
+      titleEl.textContent = label;
+      let sec = 3;
+      numEl.textContent = sec;
+      circle.style.transition = "none";
+      circle.style.strokeDashoffset = "0";
+      overlay.classList.add("open");
+
+      requestAnimationFrame(() => {
+        circle.style.transition = "stroke-dashoffset 3s linear";
+        circle.style.strokeDashoffset = String(circumference);
+      });
+
+      const timer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          numEl.textContent = sec;
+        } else {
+          clearInterval(timer);
+          overlay.classList.remove("open");
+          this.isShowing = false;
+          if (typeof onRewardCallback === "function") onRewardCallback();
+        }
+      }, 1000);
+    }
+  };
+
+  /* ============================================================
+     4. CONFETTI CANVAS CELEBRATION
+     ============================================================ */
+  const confettiCanvas = document.getElementById("confetti-canvas");
+  const cCtx = confettiCanvas.getContext("2d");
+  let confettiParticles = [];
+  let confettiRaf = null;
+
+  function burstConfetti(count = 90) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    confettiCanvas.width = w * dpr;
+    confettiCanvas.height = h * dpr;
+    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ["#FBBF24", "#38BDF8", "#34D399", "#FB7185", "#A78BFA", "#F8FAFC"];
+    for (let i = 0; i < count; i++) {
+      confettiParticles.push({
+        x: w * (0.2 + Math.random() * 0.6),
+        y: h * 0.35 + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -6 - Math.random() * 9,
+        w: 6 + Math.random() * 7,
+        h: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      });
+    }
+    if (!confettiRaf) stepConfetti();
+  }
+
+  function stepConfetti() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    cCtx.clearRect(0, 0, w, h);
+    confettiParticles = confettiParticles.filter(p => p.life > 0.02 && p.y < h + 40);
+    for (const p of confettiParticles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28;
+      p.vx *= 0.985;
+      p.rot += p.vRot;
+      p.life -= 0.0085;
+      cCtx.save();
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate(p.rot);
+      cCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      cCtx.fillStyle = p.color;
+      cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cCtx.restore();
+    }
+    if (confettiParticles.length > 0) {
+      confettiRaf = requestAnimationFrame(stepConfetti);
+    } else {
+      cCtx.clearRect(0, 0, w, h);
+      confettiRaf = null;
+    }
+  }
+
+  /* ============================================================
+     5. SHARED GAME DATA & SVG ICONS
+     ============================================================ */
+  const LIQUID_COLORS = [
+    { id: 0, grad: "linear-gradient(180deg, #FDE047 0%, #F59E0B 55%, #D97706 100%)" }, // Amber
+    { id: 1, grad: "linear-gradient(180deg, #7DD3FC 0%, #0EA5E9 55%, #0284C7 100%)" }, // Sky
+    { id: 2, grad: "linear-gradient(180deg, #FDA4AF 0%, #F43F5E 55%, #BE123C 100%)" }, // Coral
+    { id: 3, grad: "linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)" }, // Emerald
+    { id: 4, grad: "linear-gradient(180deg, #DDD6FE 0%, #8B5CF6 55%, #6D28D9 100%)" }, // Violet
+    { id: 5, grad: "linear-gradient(180deg, #FDBA74 0%, #F97316 55%, #C2410C 100%)" }, // Orange
+    { id: 6, grad: "linear-gradient(180deg, #F5D0FE 0%, #D946EF 55%, #A21CAF 100%)" }, // Magenta
+    { id: 7, grad: "linear-gradient(180deg, #E2E8F0 0%, #94A3B8 55%, #475569 100%)" }  // Ceramic Slate
+  ];
+
+  // Crisp universal inline SVG icons for Memory Match (zero font/OS variance)
+  const MEMORY_ICONS = [
+    `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="8" fill="#F59E0B"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><path d="M27.5 23.5A11 11 0 1 1 16.5 12.5a8.5 8.5 0 0 0 11 11z" fill="#6366F1" stroke="#4338CA" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><polygon points="20,5 24.7,14.5 35,16 27.5,23.3 29.3,33.6 20,28.7 10.7,33.6 12.5,23.3 5,16 15.3,14.5" fill="#EAB308" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><path d="M20 33s-12-7.4-12-16a7 7 0 0 1 12-4.8A7 7 0 0 1 32 17c0 8.6-12 16-12 16z" fill="#F43F5E" stroke="#BE123C" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><polygon points="22,4 9,22 19,22 17,36 31,17 21,17" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><path d="M20 6c-6 8-11 13-11 19a11 11 0 0 0 22 0c0-6-5-11-11-19z" fill="#10B981" stroke="#047857" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 14v18M20 22l5-5" stroke="#ECFDF5" stroke-width="2" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><polygon points="20,5 34,20 20,35 6,20" fill="#8B5CF6" stroke="#5B21B6" stroke-width="1.5" stroke-linejoin="round"/><polygon points="20,11 28,20 20,29 12,20" fill="rgba(255,255,255,0.28)"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><path d="M6 28L9 13l7 6 4-10 4 10 7-6 3 15H6z" fill="#F97316" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="30" width="28" height="4" rx="2" fill="#C2410C"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="14" r="7" fill="none" stroke="#0F766E" stroke-width="3.5"/><path d="M20 21v14M20 28h6M20 33h4" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 40 40" fill="none"><path d="M20 6c-3 5-7 8-7 13a7 7 0 0 0 14 0c0-5-4-8-7-13z" fill="#EF4444"/><path d="M20 17c-2 3-4 5-4 8a4 4 0 0 0 8 0c0-3-2-5-4-8z" fill="#FDE047"/></svg>`
+  ];
+
+  const GAME_META = {
+    color_sort: {
+      name: "Color Sort",
+      tag: "Liquid Glass",
+      color: "linear-gradient(135deg,#0EA5E9,#2563EB)",
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v12a2 2 0 0 0 4 0V3"/><path d="M10 11h4" stroke="#FDE047" stroke-width="3"/></svg>`
+    },
+    speed_tap: {
+      name: "Speed Tap",
+      tag: "Number Rush",
+      color: "linear-gradient(135deg,#F59E0B,#EA580C)",
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M15 17h6M18 14v6"/></svg>`
+    },
+    memory_match: {
+      name: "Memory Match",
+      tag: "Icon Duel",
+      color: "linear-gradient(135deg,#10B981,#0D9488)",
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2"/><rect x="11" y="5" width="10" height="14" rx="2" fill="rgba(255,255,255,0.2)"/></svg>`
+    },
+    tic_tac_toe: {
+      name: "Tic-Tac-Toe Pro",
+      tag: "Infinite Mode",
+      color: "linear-gradient(135deg,#8B5CF6,#EC4899)",
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"><path d="M4.5 4.5l6 6M10.5 4.5l-6 6"/><circle cx="17" cy="17" r="3.4"/><path d="M13 4v16M4 13h16" stroke="rgba(255,255,255,0.35)" stroke-width="1.6"/></svg>`
+    }
+  };
+
+  /* ============================================================
+     6. UI HELPERS & NAVIGATION
+     ============================================================ */
+  let currentScreen = "home";
+  let activeTimers = [];
+  let botTimer = null;
+  let soloSession = null;
+  let duelSession = null;
+
+  function clearRuntimeTimers() {
+    activeTimers.forEach(t => clearInterval(t));
+    activeTimers = [];
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    document.getElementById(`screen-${name}`).classList.add("active");
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function addCoins(amount) {
+    State.coins = Math.max(0, State.coins + amount);
+    saveState();
+    document.getElementById("coin-count").textContent = State.coins;
+    const pill = document.getElementById("home-coins-pill");
+    pill.classList.remove("bump");
+    void pill.offsetWidth;
+    pill.classList.add("bump");
+    Sound.playCoin();
+  }
+
+  function recordWinStreak() {
+    State.winStreak = (State.winStreak || 0) + 1;
+    if (State.winStreak > (State.bestStreak || 0)) State.bestStreak = State.winStreak;
+    saveState();
+    updateStreakUI(true);
+  }
+
+  function resetWinStreak() {
+    State.winStreak = 0;
+    saveState();
+    updateStreakUI(false);
+  }
+
+  function updateStreakUI(bump = false) {
+    const pill = document.getElementById("home-streak-pill");
+    const count = document.getElementById("streak-count");
+    if (!pill || !count) return;
+    const s = State.winStreak || 0;
+    count.textContent = s;
+    pill.classList.toggle("show", s > 0);
+    if (bump && s > 0) {
+      pill.classList.remove("bump");
+      void pill.offsetWidth;
+      pill.classList.add("bump");
+    }
+  }
+
+  function refreshHomeUI() {
+    document.getElementById("coin-count").textContent = State.coins;
+    updateStreakUI(false);
+    const soundBtn = document.getElementById("btn-sound");
+    soundBtn.classList.toggle("muted", !State.sound);
+    soundBtn.innerHTML = State.sound
+      ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`
+      : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+    const g = State.selectedGame;
+    const lvlLabel = g === "tic_tac_toe" ? `LVL ${Math.min(10, State.levels.tic_tac_toe)}` : `LVL ${State.levels[g]}`;
+    document.getElementById("selected-game-chip").textContent = `${GAME_META[g].name} • ${lvlLabel}`;
+    document.getElementById("toggle-sound").classList.toggle("on", State.sound);
+    document.getElementById("toggle-vibration").classList.toggle("on", State.vibration);
+
+    const cap = State.botDiff.charAt(0).toUpperCase() + State.botDiff.slice(1);
+    document.querySelectorAll("#diff-row .diff-pill, #mode-diff-row .diff-pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.diff === State.botDiff);
+    });
+    document.getElementById("bot-sub-label").textContent = `Smart Opponent • ${cap}`;
+    const mBotSub = document.getElementById("mode-bot-sub");
+    if (mBotSub) mBotSub.textContent = `Smart Opponent • ${cap}`;
+  }
+
+  function openModeSelector(gameKey) {
+    State.selectedGame = gameKey;
+    saveState();
+    refreshHomeUI();
+    const meta = GAME_META[gameKey];
+    const iconBox = document.getElementById("mode-game-icon");
+    iconBox.style.background = meta.color;
+    iconBox.innerHTML = meta.icon;
+    document.getElementById("mode-game-title").textContent = meta.name;
+
+    const soloSub = document.getElementById("mode-solo-sub");
+    if (gameKey === "tic_tac_toe") {
+      soloSub.textContent = `AI Ladder • Level ${Math.min(10, State.levels.tic_tac_toe)}/10`;
+    } else {
+      soloSub.textContent = `Level ${State.levels[gameKey]} • Best Saved`;
+    }
+
+    closeModal("modal-games");
+    openModal("modal-mode");
+  }
+
+  function renderGamesList() {
+    const list = document.getElementById("games-list");
+    list.innerHTML = Object.entries(GAME_META).map(([key, meta]) => {
+      let bestTxt = key === "tic_tac_toe" ? `LVL ${Math.min(10, State.levels[key])}/10` : `LVL ${State.levels[key]}`;
+      if (key === "color_sort" && State.best.color_sort_moves) bestTxt += ` • Best ${State.best.color_sort_moves} moves`;
+      if (key === "speed_tap" && State.best.speed_tap_sec) bestTxt += ` • Best ${State.best.speed_tap_sec.toFixed(1)}s`;
+      if (key === "memory_match" && State.best.memory_match_moves) bestTxt += ` • Best ${State.best.memory_match_moves} moves`;
+      if (key === "tic_tac_toe" && State.best.ttt_wins) bestTxt += ` • ${State.best.ttt_wins} Wins`;
+      return `
+        <button class="game-tile ${State.selectedGame === key ? "selected" : ""}" data-game="${key}">
+          <div class="game-tile-icon" style="background:${meta.color};">${meta.icon}</div>
+          <div class="game-tile-info">
+            <div class="game-tile-name">${meta.name}</div>
+            <div class="game-tile-meta">${meta.tag} • ${bestTxt}</div>
+          </div>
+          <div class="game-check">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </button>`;
+    }).join("");
+    list.querySelectorAll(".game-tile").forEach(btn => {
+      btn.onclick = () => {
+        Sound.playClick();
+        openModeSelector(btn.dataset.game);
+      };
+    });
+  }
+
+  /* ============================================================
+     7. SHUFFLE & GUARANTEED-SOLVABLE COLOR SORT GENERATOR
+     ============================================================ */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const TUBE_CAP = 4;
+
+  function isTubeSolved(tube) {
+    return tube.length === TUBE_CAP && tube.every(c => c === tube[0]);
+  }
+
+  function isBoardSolved(tubes) {
+    let nonEmpty = 0;
+    for (const t of tubes) {
+      if (t.length === 0) continue;
+      nonEmpty++;
+      if (!isTubeSolved(t)) return false;
+    }
+    return nonEmpty > 0;
+  }
+
+  function countSolvedTubes(tubes) {
+    return tubes.filter(isTubeSolved).length;
+  }
+
+  function canPour(tubes, from, to) {
+    if (from === to) return false;
+    const src = tubes[from];
+    const dst = tubes[to];
+    if (!src || !dst || src.length === 0 || dst.length >= TUBE_CAP) return false;
+    if (dst.length === 0) return true;
+    return dst[dst.length - 1] === src[src.length - 1];
+  }
+
+  function doPour(tubes, from, to) {
+    const src = tubes[from];
+    const dst = tubes[to];
+    const color = src[src.length - 1];
+    let moved = 0;
+    while (src.length > 0 && src[src.length - 1] === color && dst.length < TUBE_CAP) {
+      dst.push(src.pop());
+      moved++;
+    }
+    return moved;
+  }
+
+  // Mathematically guaranteed solvable reverse-scramble generator
+  function generateColorSort(numColors, emptyCount = 2) {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const tubes = [];
+      for (let c = 0; c < numColors; c++) {
+        tubes.push([c, c, c, c]);
+      }
+      for (let e = 0; e < emptyCount; e++) tubes.push([]);
+
+      const steps = 80 + numColors * 24;
+      let lastFrom = -1, lastTo = -1;
+
+      for (let s = 0; s < steps; s++) {
+        const mixCandidates = [];
+        const splitCandidates = [];
+
+        for (let from = 0; from < tubes.length; from++) {
+          const src = tubes[from];
+          if (src.length === 0) continue;
+          const topColor = src[src.length - 1];
+          let run = 1;
+          while (run < src.length && src[src.length - 1 - run] === topColor) run++;
+
+          for (let to = 0; to < tubes.length; to++) {
+            if (from === to) continue;
+            if (from === lastTo && to === lastFrom) continue;
+            const dst = tubes[to];
+            const space = TUBE_CAP - dst.length;
+            if (space <= 0) continue;
+            if (dst.length > 0 && dst[dst.length - 1] === topColor) continue;
+
+            let maxMove = Math.min(run, space);
+            // Moving a partial run from a uniform tube creates playable mixed space
+            if (dst.length === 0 && src.length === run) {
+              maxMove = Math.min(maxMove, run - 1);
+            }
+            if (maxMove < 1) continue;
+
+            if (dst.length > 0) {
+              mixCandidates.push({ from, to, maxMove });
+            } else {
+              splitCandidates.push({ from, to, maxMove });
+            }
+          }
+        }
+
+        const pool = (mixCandidates.length > 0 && Math.random() < 0.78)
+          ? mixCandidates
+          : (splitCandidates.length > 0 ? splitCandidates : mixCandidates);
+
+        if (pool.length === 0) break;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const moveCount = pick.maxMove > 1 && Math.random() < 0.45 ? 2 : 1;
+        for (let k = 0; k < moveCount; k++) {
+          tubes[pick.to].push(tubes[pick.from].pop());
+        }
+        lastFrom = pick.from;
+        lastTo = pick.to;
+      }
+
+      // Place empty tubes neatly at the end without altering solvability
+      tubes.sort((a, b) => (a.length === 0 ? 1 : 0) - (b.length === 0 ? 1 : 0));
+
+      if (!isBoardSolved(tubes) && countSolvedTubes(tubes) <= Math.max(0, numColors - 3)) {
+        return tubes;
+      }
+    }
+
+    // Guaranteed valid fallback scramble if random attempts were unusually tame
+    const fallback = [];
+    for (let c = 0; c < numColors; c++) fallback.push([]);
+    const pool = [];
+    for (let c = 0; c < numColors; c++) {
+      for (let i = 0; i < TUBE_CAP; i++) pool.push(c);
+    }
+    const shuffled = shuffle(pool);
+    shuffled.forEach((color, idx) => fallback[idx % numColors].push(color));
+    for (let e = 0; e < emptyCount; e++) fallback.push([]);
+    return fallback;
+  }
+
+  function renderTubeRack(container, stateObj, opts) {
+    const { compact = false, onTap } = opts;
+    let rack = container.querySelector(".cs-rack");
+    if (!rack) {
+      rack = document.createElement("div");
+      rack.className = "cs-rack" + (compact ? " compact" : "");
+      container.innerHTML = "";
+      container.appendChild(rack);
+    }
+    // Rebuild cleanly when count changes
+    const tubes = stateObj.tubes;
+    if (rack.children.length !== tubes.length) {
+      rack.innerHTML = tubes.map((_, idx) => `
+        <div class="tube-slot" data-idx="${idx}" role="button" aria-label="Tube ${idx + 1}">
+          <div class="tube-cork"></div>
+          <div class="tube-rim"></div>
+          <div class="tube-body"></div>
+        </div>
+      `).join("");
+      rack.querySelectorAll(".tube-slot").forEach(el => {
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          onTap(Number(el.dataset.idx), el);
+        });
+      });
+    }
+
+    tubes.forEach((tube, idx) => {
+      const slot = rack.children[idx];
+      slot.classList.toggle("selected", stateObj.selected === idx);
+      slot.classList.toggle("solved", isTubeSolved(tube));
+      const sig = tube.join(",");
+      if (slot.dataset.sig !== sig) {
+        slot.dataset.sig = sig;
+        const body = slot.querySelector(".tube-body");
+        body.innerHTML = tube.map((colorId, layerIdx) => {
+          const isTop = layerIdx === tube.length - 1;
+          return `<div class="liquid-layer${isTop ? " top-surface" : ""}" style="background:${LIQUID_COLORS[colorId].grad};"></div>`;
+        }).join("");
+      }
+    });
+  }
+
+  /* ============================================================
+     8. SOLO GAME LAUNCHERS
+     ============================================================ */
+  function startSoloGame(gameKey = State.selectedGame) {
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("solo");
+    document.getElementById("solo-title").textContent = GAME_META[gameKey].name;
+    const board = document.getElementById("solo-board");
+    const footer = document.getElementById("solo-footer");
+    board.innerHTML = "";
+    footer.innerHTML = "";
+
+    if (gameKey === "color_sort") launchSoloColorSort(board, footer);
+    else if (gameKey === "speed_tap") launchSoloSpeedTap(board, footer);
+    else if (gameKey === "memory_match") launchSoloMemoryMatch(board, footer);
+    else launchInfiniteTTT(board, footer, { mode: "solo" });
+  }
+
+  /* --- Solo: Color Sort --- */
+  function launchSoloColorSort(board, footer) {
+    const lvl = State.levels.color_sort;
+    const numColors = lvl === 1 ? 3 : lvl === 2 ? 4 : lvl <= 4 ? 5 : lvl <= 7 ? 6 : Math.min(8, 6 + Math.floor((lvl - 6) / 2));
+    const initial = generateColorSort(numColors, 2);
+
+    soloSession = {
+      type: "color_sort",
+      numColors,
+      tubes: structuredCloneSafe(initial),
+      history: [],
+      selected: null,
+      moves: 0,
+      extraTubesUsed: 0,
+      finished: false
+    };
+
+    const statsEl = document.getElementById("solo-stats");
+    const updateStats = () => {
+      statsEl.innerHTML = `<span>LVL <strong>${lvl}</strong></span><span>MOVES <strong>${soloSession.moves}</strong></span><span>${countSolvedTubes(soloSession.tubes)}/${numColors}</span>`;
+      const undoBtn = document.getElementById("solo-undo-btn");
+      if (undoBtn) undoBtn.disabled = soloSession.history.length === 0;
+      const addBtn = document.getElementById("solo-addtube-btn");
+      if (addBtn) addBtn.disabled = soloSession.extraTubesUsed >= 2;
+    };
+
+    footer.innerHTML = `
+      <button class="action-chip" id="solo-undo-btn" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        Undo
+      </button>
+      <button class="action-chip ad-boost" id="solo-addtube-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        +1 Tube
+      </button>
+    `;
+
+    const draw = () => {
+      renderTubeRack(board, soloSession, {
+        compact: soloSession.tubes.length >= 9,
+        onTap: handleTap
+      });
+      updateStats();
+    };
+
+    const handleTap = (idx, el) => {
+      if (soloSession.finished) return;
+      if (soloSession.selected === null) {
+        if (soloSession.tubes[idx].length === 0) return;
+        soloSession.selected = idx;
+        Sound.playGlassTap();
+        draw();
+      } else if (soloSession.selected === idx) {
+        soloSession.selected = null;
+        Sound.playClick();
+        draw();
+      } else {
+        const from = soloSession.selected;
+        if (canPour(soloSession.tubes, from, idx)) {
+          soloSession.history.push(structuredCloneSafe(soloSession.tubes));
+          const moved = doPour(soloSession.tubes, from, idx);
+          soloSession.moves++;
+          soloSession.selected = null;
+          Sound.playPour(moved);
+          if (isTubeSolved(soloSession.tubes[idx])) {
+            setTimeout(() => Sound.playCompleteTube(), 120);
+          }
+          draw();
+          el.classList.remove("pouring");
+          void el.offsetWidth;
+          el.classList.add("pouring");
+
+          if (isBoardSolved(soloSession.tubes)) {
+            soloSession.finished = true;
+            const prevBest = State.best.color_sort_moves;
+            const isBest = prevBest === null || soloSession.moves < prevBest;
+            if (isBest) State.best.color_sort_moves = soloSession.moves;
+            State.levels.color_sort++;
+            recordWinStreak();
+            saveState();
+            const rewardCoins = 25 + numColors * 5;
+            addCoins(rewardCoins);
+            Sound.playWin();
+            burstConfetti(100);
+            const showAdAfter = AdManager.trackCompletion();
+            setTimeout(() => openResultModal({
+              title: "LEVEL CLEAR!",
+              isWin: true,
+              coinsEarned: rewardCoins,
+              stats: [
+                { val: String(soloSession.moves), lbl: isBest ? "NEW BEST" : "MOVES" },
+                { val: `+${rewardCoins}`, lbl: "COINS" },
+                { val: `LVL ${lvl}`, lbl: "SOLVED" }
+              ],
+              primaryText: "NEXT",
+              bonusLabel: `2X COINS (+${rewardCoins})`,
+              bonusReward: () => addCoins(rewardCoins),
+              onPrimary: () => maybeShowInterstitial(showAdAfter, () => startSoloGame("color_sort"))
+            }), 420);
+          }
+        } else {
+          Sound.playWrong();
+          soloSession.selected = null;
+          draw();
+          el.classList.remove("error");
+          void el.offsetWidth;
+          el.classList.add("error");
+        }
+      }
+    };
+
+    document.getElementById("solo-undo-btn").onclick = () => {
+      if (soloSession.history.length === 0 || soloSession.finished) return;
+      Sound.playClick();
+      soloSession.tubes = soloSession.history.pop();
+      soloSession.selected = null;
+      soloSession.moves = Math.max(0, soloSession.moves - 1);
+      draw();
+    };
+
+    document.getElementById("solo-addtube-btn").onclick = () => {
+      if (soloSession.extraTubesUsed >= 2 || soloSession.finished) return;
+      Sound.playClick();
+      AdManager.showRewarded(() => {
+        soloSession.tubes.push([]);
+        soloSession.extraTubesUsed++;
+        Sound.playCompleteTube();
+        showToast("+1 Extra Tube Added!");
+        draw();
+      }, "+1 Extra Tube");
+    };
+
+    draw();
+  }
+
+  /* --- Solo: Speed Tap --- */
+  function launchSoloSpeedTap(board, footer) {
+    const lvl = State.levels.speed_tap;
+    const gridDim = lvl >= 3 ? 5 : 4;
+    const total = gridDim * gridDim;
+    const nums = shuffle(Array.from({ length: total }, (_, i) => i + 1));
+
+    soloSession = {
+      type: "speed_tap",
+      next: 1,
+      total,
+      startedAt: null,
+      elapsed: 0,
+      combo: 0,
+      finished: false
+    };
+
+    const statsEl = document.getElementById("solo-stats");
+    const updateStats = () => {
+      statsEl.innerHTML = `<span>LVL <strong>${lvl}</strong></span><span>NEXT <strong>${soloSession.next <= total ? soloSession.next : "✓"}</strong></span><span>${soloSession.elapsed.toFixed(1)}s</span>`;
+    };
+
+    const wrap = document.createElement("div");
+    wrap.className = "st-wrap";
+    wrap.innerHTML = `
+      <div class="st-next-pill">TAP <strong id="solo-st-target">1</strong> / ${total}</div>
+      <div class="st-grid ${gridDim === 5 ? "g5" : "g4"}">
+        ${nums.map(n => `<button class="ceramic-tile" data-num="${n}">${n}</button>`).join("")}
+      </div>
+    `;
+    board.appendChild(wrap);
+
+    const timer = setInterval(() => {
+      if (soloSession.startedAt && !soloSession.finished) {
+        soloSession.elapsed = (performance.now() - soloSession.startedAt) / 1000;
+        updateStats();
+      }
+    }, 100);
+    activeTimers.push(timer);
+
+    wrap.querySelectorAll(".ceramic-tile").forEach(tile => {
+      tile.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (soloSession.finished) return;
+        const val = Number(tile.dataset.num);
+        if (val === soloSession.next) {
+          if (!soloSession.startedAt) soloSession.startedAt = performance.now();
+          soloSession.combo++;
+          Sound.playMatch(soloSession.combo);
+          tile.classList.add("done");
+          soloSession.next++;
+          const targetEl = document.getElementById("solo-st-target");
+          if (targetEl) targetEl.textContent = soloSession.next <= total ? soloSession.next : "✓";
+          updateStats();
+
+          if (soloSession.next > total) {
+            soloSession.finished = true;
+            soloSession.elapsed = (performance.now() - soloSession.startedAt) / 1000;
+            const prev = State.best.speed_tap_sec;
+            const isBest = prev === null || soloSession.elapsed < prev;
+            if (isBest) State.best.speed_tap_sec = soloSession.elapsed;
+            State.levels.speed_tap++;
+            recordWinStreak();
+            saveState();
+            const rewardCoins = 20 + gridDim * 4;
+            addCoins(rewardCoins);
+            Sound.playWin();
+            burstConfetti(90);
+            const showAdAfter = AdManager.trackCompletion();
+            setTimeout(() => openResultModal({
+              title: "CLEARED!",
+              isWin: true,
+              coinsEarned: rewardCoins,
+              stats: [
+                { val: `${soloSession.elapsed.toFixed(1)}s`, lbl: isBest ? "NEW BEST" : "TIME" },
+                { val: `+${rewardCoins}`, lbl: "COINS" },
+                { val: `${gridDim}×${gridDim}`, lbl: "GRID" }
+              ],
+              primaryText: "NEXT",
+              bonusLabel: `2X COINS (+${rewardCoins})`,
+              bonusReward: () => addCoins(rewardCoins),
+              onPrimary: () => maybeShowInterstitial(showAdAfter, () => startSoloGame("speed_tap"))
+            }), 300);
+          }
+        } else {
+          soloSession.combo = 0;
+          Sound.playWrong();
+          tile.classList.remove("wrong");
+          void tile.offsetWidth;
+          tile.classList.add("wrong");
+        }
+      });
+    });
+
+    footer.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;">Tap 1 → ${total} in order</div>`;
+    updateStats();
+  }
+
+  /* --- Solo: Memory Match --- */
+  function launchSoloMemoryMatch(board, footer) {
+    const lvl = State.levels.memory_match;
+    const pairs = lvl === 1 ? 6 : lvl <= 3 ? 8 : 10;
+    const gridClass = pairs === 6 ? "c3x4" : pairs === 8 ? "c4x4" : "c4x5";
+    const deck = shuffle([...Array(pairs).keys(), ...Array(pairs).keys()]);
+
+    soloSession = {
+      type: "memory_match",
+      deck,
+      pairs,
+      matched: 0,
+      moves: 0,
+      combo: 0,
+      flipped: [],
+      lock: false,
+      finished: false
+    };
+
+    const statsEl = document.getElementById("solo-stats");
+    const updateStats = () => {
+      statsEl.innerHTML = `<span>LVL <strong>${lvl}</strong></span><span>MOVES <strong>${soloSession.moves}</strong></span><span>${soloSession.matched}/${pairs}</span>`;
+    };
+
+    const grid = document.createElement("div");
+    grid.className = `mm-grid ${gridClass}`;
+    grid.innerHTML = deck.map((iconId, idx) => `
+      <div class="mem-card" data-idx="${idx}">
+        <div class="mem-face mem-back"></div>
+        <div class="mem-face mem-front">${MEMORY_ICONS[iconId]}</div>
+      </div>
+    `).join("");
+    board.appendChild(grid);
+
+    grid.querySelectorAll(".mem-card").forEach(card => {
+      card.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (soloSession.lock || soloSession.finished) return;
+        const idx = Number(card.dataset.idx);
+        if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+        card.classList.add("flipped");
+        Sound.playClick();
+        soloSession.flipped.push({ idx, el: card, iconId: deck[idx] });
+
+        if (soloSession.flipped.length === 2) {
+          soloSession.moves++;
+          const [a, b] = soloSession.flipped;
+          if (a.iconId === b.iconId) {
+            soloSession.combo++;
+            soloSession.matched++;
+            soloSession.flipped = [];
+            a.el.classList.add("matched");
+            b.el.classList.add("matched");
+            Sound.playMatch(soloSession.combo);
+            updateStats();
+
+            if (soloSession.matched === pairs) {
+              soloSession.finished = true;
+              const prev = State.best.memory_match_moves;
+              const isBest = prev === null || soloSession.moves < prev;
+              if (isBest) State.best.memory_match_moves = soloSession.moves;
+              State.levels.memory_match++;
+              recordWinStreak();
+              saveState();
+              const rewardCoins = 22 + pairs * 3;
+              addCoins(rewardCoins);
+              Sound.playWin();
+              burstConfetti(100);
+              const showAdAfter = AdManager.trackCompletion();
+              setTimeout(() => openResultModal({
+                title: "MATCHED!",
+                isWin: true,
+                coinsEarned: rewardCoins,
+                stats: [
+                  { val: String(soloSession.moves), lbl: isBest ? "NEW BEST" : "MOVES" },
+                  { val: `+${rewardCoins}`, lbl: "COINS" },
+                  { val: `${pairs} Pairs`, lbl: "DONE" }
+                ],
+                primaryText: "NEXT",
+                bonusLabel: `2X COINS (+${rewardCoins})`,
+                bonusReward: () => addCoins(rewardCoins),
+                onPrimary: () => maybeShowInterstitial(showAdAfter, () => startSoloGame("memory_match"))
+              }), 400);
+            }
+          } else {
+            soloSession.combo = 0;
+            soloSession.lock = true;
+            updateStats();
+            setTimeout(() => {
+              a.el.classList.add("wrong-shake");
+              b.el.classList.add("wrong-shake");
+              Sound.playWrong();
+            }, 220);
+            setTimeout(() => {
+              a.el.classList.remove("flipped", "wrong-shake");
+              b.el.classList.remove("flipped", "wrong-shake");
+              soloSession.flipped = [];
+              soloSession.lock = false;
+            }, 720);
+          }
+        }
+      });
+    });
+
+    footer.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;">Find all ${pairs} pairs</div>`;
+    updateStats();
+  }
+
+  /* ============================================================
+     8B. GAME 4: TIC-TAC-TOE PRO (INFINITE 3-MARK ENGINE + MINIMAX)
+     ============================================================ */
+  const TTT_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  const TTT_SVG = {
+    X: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 12L36 36M36 12L12 36" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/></svg>`,
+    O: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="13.5" stroke="#F59E0B" stroke-width="7"/></svg>`
+  };
+
+  function tttGetWinLine(marksArr) {
+    for (const line of TTT_LINES) {
+      if (line.every(i => marksArr.includes(i))) return line;
+    }
+    return null;
+  }
+
+  function tttApplyMove(state, player, cellIdx) {
+    const next = {
+      X: state.X.slice(),
+      O: state.O.slice()
+    };
+    const arr = next[player];
+    if (arr.length >= 3) arr.shift(); // Infinite twist: oldest mark vanishes!
+    arr.push(cellIdx);
+    return next;
+  }
+
+  function tttEmptyCells(state) {
+    const used = new Set([...state.X, ...state.O]);
+    const out = [];
+    for (let i = 0; i < 9; i++) if (!used.has(i)) out.push(i);
+    return out;
+  }
+
+  function tttHeuristic(state, botChar) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    let score = 0;
+    const scoreLine = (arr) => {
+      let s = 0;
+      for (const line of TTT_LINES) {
+        let count = 0;
+        for (const i of line) if (arr.includes(i)) count++;
+        if (count === 2) s += 3;
+      }
+      if (arr.includes(4)) s += 1.5;
+      return s;
+    };
+    score += scoreLine(state[botChar]);
+    score -= scoreLine(state[oppChar]);
+    return score;
+  }
+
+  function tttMinimax(state, depth, maxDepth, turn, botChar, alpha, beta) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    if (tttGetWinLine(state[botChar])) return 100 - depth;
+    if (tttGetWinLine(state[oppChar])) return depth - 100;
+    if (depth >= maxDepth) return tttHeuristic(state, botChar);
+
+    const empty = tttEmptyCells(state);
+    const isMax = turn === botChar;
+    let best = isMax ? -999 : 999;
+
+    for (const idx of empty) {
+      const next = tttApplyMove(state, turn, idx);
+      const val = tttMinimax(next, depth + 1, maxDepth, turn === "X" ? "O" : "X", botChar, alpha, beta);
+      if (isMax) {
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+      } else {
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+
+  function tttPickBotMove(state, botChar, tier) {
+    const oppChar = botChar === "X" ? "O" : "X";
+    const empty = tttEmptyCells(state);
+    if (empty.length === 0) return -1;
+
+    // 1. Always look for immediate winning move (easy: 75% chance)
+    for (const idx of empty) {
+      if (tttGetWinLine(tttApplyMove(state, botChar, idx)[botChar])) {
+        if (tier !== "easy" || Math.random() < 0.75) return idx;
+      }
+    }
+
+    // 2. Check immediate block (easy: 50%, medium/hard: 100%)
+    for (const idx of empty) {
+      if (tttGetWinLine(tttApplyMove(state, oppChar, idx)[oppChar])) {
+        if (tier !== "easy" || Math.random() < 0.5) return idx;
+      }
+    }
+
+    if (tier === "easy") {
+      if (empty.includes(4) && Math.random() < 0.35) return 4;
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    const depth = tier === "hard" ? 4 : 2;
+    let scored = empty.map(idx => {
+      const next = tttApplyMove(state, botChar, idx);
+      const val = tttMinimax(next, 1, depth, oppChar, botChar, -999, 999);
+      return { idx, val: val + (Math.random() * (tier === "hard" ? 0.25 : 2.2)) };
+    });
+    scored.sort((a, b) => b.val - a.val);
+    return scored[0].idx;
+  }
+
+  function launchInfiniteTTT(board, footer, opts) {
+    const { mode = "solo", diff = State.botDiff } = opts; // mode: "solo" | "bot" | "friend"
+    const isFriend = mode === "friend";
+    const isSolo = mode === "solo";
+    const lvl = Math.min(10, State.levels.tic_tac_toe);
+    const tier = isSolo ? (lvl <= 2 ? "easy" : lvl <= 5 ? "medium" : "hard") : diff;
+
+    const marks = { X: [], O: [] };
+    let turn = "X";
+    let finished = false;
+    let winLine = null;
+    let winner = null;
+    let movesCount = 0;
+
+    const statsEl = document.getElementById("solo-stats");
+    const renderPips = (arr, cls) => [0,1,2].map(i => `<span class="ttt-pip ${i < arr.length ? cls : ""}"></span>`).join("");
+
+    const updateTopStats = () => {
+      if (isFriend) {
+        statsEl.innerHTML = `<span>1v1</span><span>INFINITE</span><span>${turn}'s Turn</span>`;
+      } else if (isSolo) {
+        statsEl.innerHTML = `<span>LVL <strong>${lvl}/10</strong></span><span>${tier.toUpperCase()}</span><span>${turn === "X" ? "YOUR TURN" : "AI"}</span>`;
+      } else {
+        statsEl.innerHTML = `<span>BOT <strong>${diff.toUpperCase()}</strong></span><span>INFINITE</span><span>${turn === "X" ? "YOUR TURN" : "AI"}</span>`;
+      }
+    };
+
+    const shell = document.createElement("div");
+    shell.className = isFriend ? "ttt-friend-shell" : "ttt-wrap";
+
+    const topBarHtml = isFriend
+      ? `<div class="ttt-friend-bar rotated">
+           <div class="ttt-side-pill" id="ttt-pill-o"><span>P2 • O</span><div class="ttt-pips" id="ttt-pips-o"></div></div>
+         </div>`
+      : `<div class="ttt-turn-bar">
+           <div class="ttt-side-pill" id="ttt-pill-x"><span>YOU • X</span><div class="ttt-pips" id="ttt-pips-x"></div></div>
+           <div class="ttt-side-pill" id="ttt-pill-o"><span>${isSolo ? `AI L${lvl}` : "BOT"} • O</span><div class="ttt-pips" id="ttt-pips-o"></div></div>
+         </div>`;
+
+    const bottomBarHtml = isFriend
+      ? `<div class="ttt-friend-bar">
+           <div class="ttt-side-pill" id="ttt-pill-x"><span>P1 • X</span><div class="ttt-pips" id="ttt-pips-x"></div></div>
+         </div>`
+      : `<div class="ttt-hint">Max 3 marks each • Oldest vanishes on 4th move</div>`;
+
+    shell.innerHTML = `
+      ${topBarHtml}
+      <div class="ttt-grid" id="ttt-grid">
+        ${Array.from({ length: 9 }, (_, i) => `<button class="ttt-cell" data-idx="${i}" aria-label="Cell ${i + 1}"></button>`).join("")}
+      </div>
+      ${bottomBarHtml}
+    `;
+    board.appendChild(shell);
+
+    const gridEl = shell.querySelector("#ttt-grid");
+    const pillX = shell.querySelector("#ttt-pill-x");
+    const pillO = shell.querySelector("#ttt-pill-o");
+    const pipsX = shell.querySelector("#ttt-pips-x");
+    const pipsO = shell.querySelector("#ttt-pips-o");
+
+    const draw = () => {
+      updateTopStats();
+      pillX.className = "ttt-side-pill" + (!finished && turn === "X" ? " active-x" : "");
+      pillO.className = "ttt-side-pill" + (!finished && turn === "O" ? " active-o" : "");
+      pipsX.innerHTML = renderPips(marks.X, "on-x");
+      pipsO.innerHTML = renderPips(marks.O, "on-o");
+
+      const agingX = !finished && turn === "X" && marks.X.length === 3 ? marks.X[0] : -1;
+      const agingO = !finished && turn === "O" && marks.O.length === 3 ? marks.O[0] : -1;
+
+      for (let i = 0; i < 9; i++) {
+        const cell = gridEl.children[i];
+        const hasX = marks.X.includes(i);
+        const hasO = marks.O.includes(i);
+        const owner = hasX ? "X" : hasO ? "O" : "";
+
+        cell.classList.toggle("occupied", owner !== "");
+        cell.classList.toggle("aging", i === agingX || i === agingO);
+        cell.classList.toggle("win-x", !!(winLine && winner === "X" && winLine.includes(i)));
+        cell.classList.toggle("win-o", !!(winLine && winner === "O" && winLine.includes(i)));
+
+        if (cell.dataset.owner !== owner) {
+          cell.dataset.owner = owner;
+          cell.innerHTML = owner ? TTT_SVG[owner] : "";
+        }
+      }
+    };
+
+    const completeMatch = (who) => {
+      finished = true;
+      winner = who;
+      winLine = tttGetWinLine(marks[who]);
+      draw();
+      clearRuntimeTimers();
+
+      const playerWon = isFriend ? true : who === "X";
+      if (!isFriend) {
+        if (who === "X") recordWinStreak();
+        else resetWinStreak();
+      }
+
+      if (who === "X" && !isFriend) {
+        State.best.ttt_wins = (State.best.ttt_wins || 0) + 1;
+        if (isSolo && State.levels.tic_tac_toe < 10) State.levels.tic_tac_toe++;
+        saveState();
+      }
+
+      const reward = isFriend ? 25 : (who === "X" ? (tier === "hard" ? 50 : tier === "medium" ? 36 : 26) : 10);
+      addCoins(reward);
+      if (playerWon) { Sound.playWin(); burstConfetti(105); }
+      else Sound.playLose();
+
+      const showAdAfter = AdManager.trackCompletion();
+      const title = isFriend
+        ? (who === "X" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!")
+        : (who === "X" ? "YOU WIN!" : "AI WINS");
+
+      setTimeout(() => openResultModal({
+        title,
+        isWin: playerWon,
+        coinsEarned: reward,
+        stats: [
+          { val: String(movesCount), lbl: "MOVES" },
+          { val: `+${reward}`, lbl: "COINS" },
+          { val: isSolo ? `LVL ${lvl}` : (isFriend ? (who === "X" ? "P1" : "P2") : diff.toUpperCase()), lbl: isSolo ? "LADDER" : "MODE" }
+        ],
+        primaryText: isSolo && who === "X" ? "NEXT" : "REMATCH",
+        bonusLabel: playerWon ? `2X COINS (+${reward})` : "REMATCH BONUS (+25)",
+        bonusReward: () => addCoins(playerWon ? reward : 25),
+        onPrimary: () => maybeShowInterstitial(showAdAfter, () => {
+          if (isSolo) startSoloGame("tic_tac_toe");
+          else if (isFriend) startTTTFriend();
+          else startTTTBot(diff);
+        })
+      }), 440);
+    };
+
+    const place = (idx, silentSound = false) => {
+      if (finished) return;
+      if (marks.X.includes(idx) || marks.O.includes(idx)) {
+        if (!silentSound) Sound.playWrong();
+        return;
+      }
+      const arr = marks[turn];
+      if (arr.length >= 3) {
+        arr.shift(); // Vanish oldest mark
+        if (!silentSound) Sound.playGlassTap();
+      }
+      arr.push(idx);
+      movesCount++;
+      if (!silentSound) Sound.playMatch(Math.min(6, movesCount));
+
+      if (tttGetWinLine(arr)) {
+        completeMatch(turn);
+        return;
+      }
+
+      turn = turn === "X" ? "O" : "X";
+      draw();
+
+      if (!isFriend && turn === "O") {
+        const delay = tier === "hard" ? 560 : tier === "medium" ? 680 : 760;
+        botTimer = setTimeout(() => {
+          if (finished) return;
+          const botMove = tttPickBotMove(marks, "O", tier);
+          if (botMove >= 0) place(botMove, false);
+        }, delay);
+      }
+    };
+
+    gridEl.querySelectorAll(".ttt-cell").forEach(cell => {
+      cell.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (finished) return;
+        if (!isFriend && turn !== "X") return;
+        place(Number(cell.dataset.idx), false);
+      });
+    });
+
+    footer.innerHTML = isFriend
+      ? `<div class="ttt-hint">Sit face-to-face • Oldest mark vanishes on 4th</div>`
+      : `<div class="ttt-hint">${isSolo ? `Level ${lvl}/10 • ` : ""}Beat the bot before it lines up 3</div>`;
+
+    soloSession = { type: "tic_tac_toe", mode, diff, finished: false };
+    draw();
+  }
+
+  function startTTTBot(diff = State.botDiff) {
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("solo");
+    document.getElementById("solo-title").textContent = "Tic-Tac-Toe Pro";
+    const board = document.getElementById("solo-board");
+    const footer = document.getElementById("solo-footer");
+    board.innerHTML = ""; footer.innerHTML = "";
+    launchInfiniteTTT(board, footer, { mode: "bot", diff });
+  }
+
+  function startTTTFriend() {
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("solo");
+    document.getElementById("solo-title").textContent = "Tic-Tac-Toe 1v1";
+    const board = document.getElementById("solo-board");
+    const footer = document.getElementById("solo-footer");
+    board.innerHTML = ""; footer.innerHTML = "";
+    launchInfiniteTTT(board, footer, { mode: "friend" });
+  }
+
+  /* ============================================================
+     9. 1v1 DUEL MODE (OFFLINE SPLIT-SCREEN & SMART AI BOT)
+     ============================================================ */
+  function startDuel(opponent, gameKey = State.selectedGame) {
+    if (gameKey === "tic_tac_toe") {
+      if (opponent === "friend") startTTTFriend();
+      else startTTTBot(State.botDiff);
+      return;
+    }
+
+    clearRuntimeTimers();
+    closeAllModals();
+    showScreen("duel");
+
+    const isBot = opponent === "bot";
+    const diff = State.botDiff;
+    const topArena = document.getElementById("duel-arena-top");
+    topArena.classList.toggle("rotated", !isBot);
+
+    const p2Name = isBot ? `BOT` : "P2";
+    const p2Badge = isBot ? `AI BOT • ${diff.toUpperCase()}` : "PLAYER 2";
+    document.getElementById("p2-badge").textContent = p2Badge;
+    document.getElementById("p1-badge").textContent = isBot ? "YOU" : "PLAYER 1";
+    document.getElementById("div-p2-label").textContent = p2Name;
+    document.getElementById("div-p1-label").textContent = isBot ? "YOU" : "P1";
+
+    document.getElementById("p1-tools").innerHTML = "";
+    document.getElementById("p2-tools").innerHTML = "";
+
+    const p1Board = document.getElementById("p1-board");
+    const p2Board = document.getElementById("p2-board");
+    p1Board.innerHTML = "";
+    p2Board.innerHTML = "";
+
+    duelSession = {
+      gameKey,
+      opponent,
+      diff,
+      finished: false
+    };
+
+    if (gameKey === "color_sort") launchDuelColorSort(p1Board, p2Board, isBot, diff);
+    else if (gameKey === "speed_tap") launchDuelSpeedTap(p1Board, p2Board, isBot, diff);
+    else launchDuelMemoryMatch(p1Board, p2Board, isBot, diff);
+  }
+
+  function updateDuelDivider(p1Val, p2Val, total) {
+    document.getElementById("div-p1-score").textContent = `${p1Val}/${total}`;
+    document.getElementById("div-p2-score").textContent = `${p2Val}/${total}`;
+    document.getElementById("div-p1-bar").style.width = `${Math.min(50, (p1Val / total) * 50)}%`;
+    document.getElementById("div-p2-bar").style.width = `${Math.min(50, (p2Val / total) * 50)}%`;
+  }
+
+  function finishDuel(winner) {
+    if (!duelSession || duelSession.finished) return;
+    duelSession.finished = true;
+    clearRuntimeTimers();
+
+    const isBot = duelSession.opponent === "bot";
+    const playerWon = winner === "p1" || !isBot;
+    if (isBot) {
+      if (winner === "p1") recordWinStreak();
+      else resetWinStreak();
+    }
+    const reward = winner === "p1" ? (isBot ? (duelSession.diff === "hard" ? 55 : duelSession.diff === "medium" ? 40 : 28) : 30) : 10;
+
+    if (playerWon) {
+      Sound.playWin();
+      burstConfetti(110);
+    } else {
+      Sound.playLose();
+    }
+    addCoins(reward);
+
+    const showAdAfter = AdManager.trackCompletion();
+    const title = isBot
+      ? (winner === "p1" ? "YOU WIN!" : "BOT WINS")
+      : (winner === "p1" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!");
+
+    setTimeout(() => openResultModal({
+      title,
+      isWin: playerWon,
+      coinsEarned: reward,
+      stats: [
+        { val: GAME_META[duelSession.gameKey].name.split(" ")[0], lbl: "GAME" },
+        { val: `+${reward}`, lbl: "COINS" },
+        { val: winner === "p1" ? (isBot ? "YOU" : "P1") : (isBot ? "BOT" : "P2"), lbl: "WINNER" }
+      ],
+      primaryText: "REMATCH",
+      bonusLabel: winner === "p1" ? `2X COINS (+${reward})` : "REMATCH BONUS (+25)",
+      bonusReward: () => addCoins(winner === "p1" ? reward : 25),
+      onPrimary: () => maybeShowInterstitial(showAdAfter, () => startDuel(duelSession.opponent, duelSession.gameKey))
+    }), 320);
+  }
+
+  /* --- Duel: Color Sort --- */
+  function launchDuelColorSort(p1Board, p2Board, isBot, diff) {
+    const numColors = 4;
+    const baseTubes = generateColorSort(numColors, 2);
+    const p1 = { tubes: structuredCloneSafe(baseTubes), history: [], selected: null };
+    const p2 = { tubes: structuredCloneSafe(baseTubes), history: [], selected: null };
+
+    updateDuelDivider(0, 0, numColors);
+
+    // Compact Undo & Reset inside player halves
+    const attachTools = (elId, pState, redrawFn) => {
+      const box = document.getElementById(elId);
+      box.innerHTML = `
+        <button class="mini-tool-btn" data-act="undo" aria-label="Undo">↶</button>
+        <button class="mini-tool-btn" data-act="reset" aria-label="Reset">↻</button>
+      `;
+      box.querySelector('[data-act="undo"]').onclick = () => {
+        if (duelSession.finished || pState.history.length === 0) return;
+        Sound.playClick();
+        pState.tubes = pState.history.pop();
+        pState.selected = null;
+        redrawFn();
+        updateDuelDivider(countSolvedTubes(p1.tubes), countSolvedTubes(p2.tubes), numColors);
+      };
+      box.querySelector('[data-act="reset"]').onclick = () => {
+        if (duelSession.finished) return;
+        Sound.playClick();
+        pState.tubes = structuredCloneSafe(baseTubes);
+        pState.history = [];
+        pState.selected = null;
+        redrawFn();
+        updateDuelDivider(countSolvedTubes(p1.tubes), countSolvedTubes(p2.tubes), numColors);
+      };
+    };
+
+    const drawP1 = () => renderTubeRack(p1Board, p1, { compact: true, onTap: (idx, el) => tapTube("p1", p1, p1Board, idx, el, drawP1) });
+    const drawP2 = () => renderTubeRack(p2Board, p2, { compact: true, onTap: isBot ? () => {} : (idx, el) => tapTube("p2", p2, p2Board, idx, el, drawP2) });
+
+    attachTools("p1-tools", p1, drawP1);
+    if (!isBot) attachTools("p2-tools", p2, drawP2);
+
+    function tapTube(who, st, container, idx, el, redraw) {
+      if (duelSession.finished) return;
+      if (st.selected === null) {
+        if (st.tubes[idx].length === 0) return;
+        st.selected = idx;
+        Sound.playGlassTap();
+        redraw();
+      } else if (st.selected === idx) {
+        st.selected = null;
+        redraw();
+      } else {
+        const from = st.selected;
+        if (canPour(st.tubes, from, idx)) {
+          st.history.push(structuredCloneSafe(st.tubes));
+          const moved = doPour(st.tubes, from, idx);
+          st.selected = null;
+          Sound.playPour(moved);
+          if (isTubeSolved(st.tubes[idx])) Sound.playCompleteTube();
+          redraw();
+          updateDuelDivider(countSolvedTubes(p1.tubes), countSolvedTubes(p2.tubes), numColors);
+          if (isBoardSolved(st.tubes)) finishDuel(who);
+        } else {
+          Sound.playWrong();
+          st.selected = null;
+          redraw();
+          el.classList.remove("error");
+          void el.offsetWidth;
+          el.classList.add("error");
+        }
+      }
+    }
+
+    drawP1();
+    drawP2();
+
+    // Smart Color Sort AI Bot
+    if (isBot) {
+      const delays = { easy: [1850, 2500], medium: [1100, 1550], hard: [620, 920] }[diff];
+      const lastPair = { f: -1, t: -1 };
+      const seenStates = new Set();
+
+      const stepBot = () => {
+        if (!duelSession || duelSession.finished) return;
+        const moves = [];
+        for (let f = 0; f < p2.tubes.length; f++) {
+          const src = p2.tubes[f];
+          if (src.length === 0 || isTubeSolved(src)) continue;
+          const top = src[src.length - 1];
+          const mono = src.every(c => c === top);
+          for (let t = 0; t < p2.tubes.length; t++) {
+            if (!canPour(p2.tubes, f, t)) continue;
+            const dst = p2.tubes[t];
+            if (mono && dst.length === 0) continue; // pointless move
+            let score = 0;
+            if (dst.length > 0 && dst[dst.length - 1] === top) {
+              score += dst.every(c => c === top) ? 10 : 6;
+            } else if (dst.length === 0) {
+              score += mono ? -10 : 2;
+            }
+            if (f === lastPair.t && t === lastPair.f) score -= 8;
+            // Avoid revisiting identical state
+            const sim = structuredCloneSafe(p2.tubes);
+            doPour(sim, f, t);
+            const sig = JSON.stringify(sim);
+            if (seenStates.has(sig)) score -= 7;
+            moves.push({ f, t, score, sig });
+          }
+        }
+
+        if (moves.length > 0) {
+          moves.sort((a, b) => b.score - a.score);
+          const pickPool = diff === "easy" ? moves.slice(0, Math.min(4, moves.length))
+            : diff === "medium" ? moves.slice(0, Math.min(2, moves.length))
+            : [moves[0]];
+          const pick = pickPool[Math.floor(Math.random() * pickPool.length)];
+          seenStates.add(pick.sig);
+          doPour(p2.tubes, pick.f, pick.t);
+          lastPair.f = pick.f; lastPair.t = pick.t;
+          drawP2();
+          updateDuelDivider(countSolvedTubes(p1.tubes), countSolvedTubes(p2.tubes), numColors);
+          if (isBoardSolved(p2.tubes)) { finishDuel("p2"); return; }
+        }
+        const d = delays[0] + Math.random() * (delays[1] - delays[0]);
+        botTimer = setTimeout(stepBot, d);
+      };
+      botTimer = setTimeout(stepBot, delays[0] + 600);
+    }
+  }
+
+  /* --- Duel: Speed Tap --- */
+  function launchDuelSpeedTap(p1Board, p2Board, isBot, diff) {
+    const total = 16;
+    const layout = shuffle(Array.from({ length: total }, (_, i) => i + 1));
+    const p1 = { next: 1, combo: 0 };
+    const p2 = { next: 1, combo: 0 };
+    updateDuelDivider(0, 0, total);
+
+    const buildGrid = (container, who, stateObj, interactive) => {
+      const grid = document.createElement("div");
+      grid.className = "st-grid g4 compact";
+      grid.innerHTML = layout.map(n => `<button class="ceramic-tile" data-num="${n}">${n}</button>`).join("");
+      container.appendChild(grid);
+      if (interactive) {
+        grid.querySelectorAll(".ceramic-tile").forEach(tile => {
+          tile.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (duelSession.finished) return;
+            const n = Number(tile.dataset.num);
+            if (n === stateObj.next) {
+              stateObj.combo++;
+              Sound.playMatch(stateObj.combo);
+              tile.classList.add("done");
+              stateObj.next++;
+              updateDuelDivider(p1.next - 1, p2.next - 1, total);
+              if (stateObj.next > total) finishDuel(who);
+            } else {
+              stateObj.combo = 0;
+              Sound.playWrong();
+              tile.classList.remove("wrong");
+              void tile.offsetWidth;
+              tile.classList.add("wrong");
+            }
+          });
+        });
+      }
+      return grid;
+    };
+
+    buildGrid(p1Board, "p1", p1, true);
+    const p2Grid = buildGrid(p2Board, "p2", p2, !isBot);
+
+    if (isBot) {
+      const delays = { easy: [1050, 1480], medium: [650, 960], hard: [420, 610] }[diff];
+      const stepBot = () => {
+        if (!duelSession || duelSession.finished) return;
+        const target = p2.next;
+        const tile = p2Grid.querySelector(`[data-num="${target}"]`);
+        if (tile) tile.classList.add("done");
+        p2.next++;
+        updateDuelDivider(p1.next - 1, p2.next - 1, total);
+        if (p2.next > total) { finishDuel("p2"); return; }
+        const d = delays[0] + Math.random() * (delays[1] - delays[0]);
+        botTimer = setTimeout(stepBot, d);
+      };
+      botTimer = setTimeout(stepBot, delays[0] + 400);
+    }
+  }
+
+  /* --- Duel: Memory Match --- */
+  function launchDuelMemoryMatch(p1Board, p2Board, isBot, diff) {
+    const pairs = 6;
+    const deck = shuffle([...Array(pairs).keys(), ...Array(pairs).keys()]);
+    const p1 = { matched: 0, flipped: [], lock: false, combo: 0 };
+    const p2 = { matched: 0, flipped: [], lock: false, combo: 0 };
+    updateDuelDivider(0, 0, pairs);
+
+    const buildBoard = (container, who, st, interactive) => {
+      const grid = document.createElement("div");
+      grid.className = "mm-grid compact";
+      grid.innerHTML = deck.map((iconId, idx) => `
+        <div class="mem-card" data-idx="${idx}">
+          <div class="mem-face mem-back"></div>
+          <div class="mem-face mem-front">${MEMORY_ICONS[iconId]}</div>
+        </div>
+      `).join("");
+      container.appendChild(grid);
+
+      const flipCard = (idx, silent = false) => {
+        const card = grid.children[idx];
+        if (!card || st.lock || duelSession.finished) return;
+        if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+        card.classList.add("flipped");
+        if (!silent) Sound.playClick();
+        st.flipped.push({ idx, el: card, iconId: deck[idx] });
+
+        if (st.flipped.length === 2) {
+          const [a, b] = st.flipped;
+          if (a.iconId === b.iconId) {
+            st.combo++;
+            st.matched++;
+            st.flipped = [];
+            a.el.classList.add("matched");
+            b.el.classList.add("matched");
+            if (!silent) Sound.playMatch(st.combo);
+            updateDuelDivider(p1.matched, p2.matched, pairs);
+            if (st.matched === pairs) finishDuel(who);
+          } else {
+            st.combo = 0;
+            st.lock = true;
+            if (!silent) setTimeout(() => Sound.playWrong(), 180);
+            setTimeout(() => {
+              a.el.classList.remove("flipped");
+              b.el.classList.remove("flipped");
+              st.flipped = [];
+              st.lock = false;
+            }, 640);
+          }
+        }
+      };
+
+      if (interactive) {
+        grid.querySelectorAll(".mem-card").forEach(card => {
+          card.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            flipCard(Number(card.dataset.idx), false);
+          });
+        });
+      }
+      return { grid, flipCard };
+    };
+
+    buildBoard(p1Board, "p1", p1, true);
+    const p2Obj = buildBoard(p2Board, "p2", p2, !isBot);
+
+    // Smart Memory Match AI with real short-term memory table
+    if (isBot) {
+      const memProb = { easy: 0.35, medium: 0.65, hard: 0.92 }[diff];
+      const baseDelay = { easy: 1200, medium: 850, hard: 560 }[diff];
+      const seen = new Map(); // iconId -> Set(indices)
+
+      const record = (idx) => {
+        if (Math.random() <= memProb) {
+          const id = deck[idx];
+          if (!seen.has(id)) seen.set(id, new Set());
+          seen.get(id).add(idx);
+        }
+      };
+
+      const available = () => {
+        const out = [];
+        for (let i = 0; i < deck.length; i++) {
+          const el = p2Obj.grid.children[i];
+          if (!el.classList.contains("matched") && !el.classList.contains("flipped")) out.push(i);
+        }
+        return out;
+      };
+
+      const stepBot = () => {
+        if (!duelSession || duelSession.finished) return;
+        if (p2.lock) { botTimer = setTimeout(stepBot, 260); return; }
+
+        const avail = available();
+        if (avail.length < 2) return;
+
+        // Check if AI knows a complete pair
+        let first = null, second = null;
+        for (const [id, idxs] of seen.entries()) {
+          const live = [...idxs].filter(i => avail.includes(i));
+          if (live.length >= 2) { first = live[0]; second = live[1]; break; }
+        }
+        if (first === null) {
+          first = avail[Math.floor(Math.random() * avail.length)];
+          const matchCandidate = seen.get(deck[first]);
+          const liveMatch = matchCandidate ? [...matchCandidate].filter(i => i !== first && avail.includes(i)) : [];
+          if (liveMatch.length > 0 && Math.random() < memProb) {
+            second = liveMatch[0];
+          } else {
+            const rest = avail.filter(i => i !== first);
+            second = rest[Math.floor(Math.random() * rest.length)];
+          }
+        }
+
+        record(first);
+        p2Obj.flipCard(first, true);
+        botTimer = setTimeout(() => {
+          if (!duelSession || duelSession.finished) return;
+          record(second);
+          p2Obj.flipCard(second, true);
+          botTimer = setTimeout(stepBot, baseDelay + 420);
+        }, baseDelay * 0.55);
+      };
+
+      botTimer = setTimeout(stepBot, baseDelay + 300);
+    }
+  }
+
+  /* ============================================================
+     10. RESULT MODAL & INTERSTITIAL FLOW
+     ============================================================ */
+  function maybeShowInterstitial(shouldShow, nextFn) {
+    if (shouldShow) {
+      AdManager.showInterstitial(nextFn);
+    } else {
+      nextFn();
+    }
+  }
+
+  function openResultModal({ title, isWin, stats, primaryText, bonusLabel, bonusReward, onPrimary }) {
+    const badge = document.getElementById("result-badge");
+    badge.classList.toggle("lose", !isWin);
+    document.getElementById("result-title").textContent = title;
+    document.getElementById("result-stats").innerHTML = stats.map(s => `
+      <div class="stat-box">
+        <div class="stat-val">${s.val}</div>
+        <div class="stat-lbl">${s.lbl}</div>
+      </div>
+    `).join("");
+
+    const bonusBtn = document.getElementById("btn-reward-bonus");
+    bonusBtn.disabled = false;
+    bonusBtn.style.opacity = "1";
+    document.getElementById("reward-bonus-label").textContent = bonusLabel;
+    bonusBtn.onclick = () => {
+      Sound.playClick();
+      AdManager.showRewarded(() => {
+        bonusReward();
+        bonusBtn.disabled = true;
+        bonusBtn.style.opacity = "0.5";
+        document.getElementById("reward-bonus-label").textContent = "CLAIMED ✓";
+        showToast("Reward Claimed!");
+      }, bonusLabel);
+    };
+
+    const primaryBtn = document.getElementById("btn-result-primary");
+    primaryBtn.textContent = primaryText;
+    primaryBtn.onclick = () => {
+      Sound.playClick();
+      closeModal("modal-result");
+      onPrimary();
+    };
+
+    document.getElementById("btn-result-home").onclick = () => {
+      Sound.playClick();
+      goHome();
+    };
+
+    openModal("modal-result");
+  }
+
+  function goHome() {
+    clearRuntimeTimers();
+    closeAllModals();
+    soloSession = null;
+    duelSession = null;
+    refreshHomeUI();
+    showScreen("home");
+  }
+
+  /* ============================================================
+     11. WIRE CONTROLS & ANDROID BACK BUTTON
+     ============================================================ */
+  document.getElementById("btn-sound").onclick = () => {
+    State.sound = !State.sound;
+    saveState();
+    refreshHomeUI();
+    if (State.sound) Sound.playClick();
+  };
+
+  document.getElementById("btn-settings").onclick = () => {
+    Sound.playClick();
+    refreshHomeUI();
+    openModal("modal-settings");
+  };
+
+  document.getElementById("btn-play").onclick = () => {
+    Sound.playClick();
+    startSoloGame(State.selectedGame);
+  };
+
+  document.getElementById("btn-duel").onclick = () => {
+    Sound.playClick();
+    refreshHomeUI();
+    openModal("modal-duel");
+  };
+
+  document.getElementById("btn-games").onclick = () => {
+    Sound.playClick();
+    renderGamesList();
+    openModal("modal-games");
+  };
+
+  document.getElementById("start-vs-friend").onclick = () => {
+    Sound.playClick();
+    startDuel("friend", State.selectedGame);
+  };
+
+  document.getElementById("start-vs-bot").onclick = () => {
+    Sound.playClick();
+    startDuel("bot", State.selectedGame);
+  };
+
+  document.getElementById("mode-pick-solo").onclick = () => {
+    Sound.playClick();
+    startSoloGame(State.selectedGame);
+  };
+
+  document.getElementById("mode-pick-bot").onclick = () => {
+    Sound.playClick();
+    startDuel("bot", State.selectedGame);
+  };
+
+  document.getElementById("mode-pick-friend").onclick = () => {
+    Sound.playClick();
+    startDuel("friend", State.selectedGame);
+  };
+
+  document.querySelectorAll("#diff-row .diff-pill, #mode-diff-row .diff-pill").forEach(btn => {
+    btn.onclick = () => {
+      Sound.playClick();
+      State.botDiff = btn.dataset.diff;
+      saveState();
+      refreshHomeUI();
+    };
+  });
+
+  document.getElementById("toggle-sound").onclick = () => {
+    State.sound = !State.sound;
+    saveState();
+    refreshHomeUI();
+    if (State.sound) Sound.playClick();
+  };
+
+  document.getElementById("toggle-vibration").onclick = () => {
+    State.vibration = !State.vibration;
+    saveState();
+    refreshHomeUI();
+    Sound.playClick();
+    if (State.vibration) Sound.vibrate(25);
+  };
+
+  document.getElementById("btn-reset-progress").onclick = () => {
+    Sound.playWrong();
+    Object.assign(State, structuredCloneSafe(DEFAULT_STATE));
+    saveState();
+    refreshHomeUI();
+    closeModal("modal-settings");
+    showToast("Progress Reset");
+  };
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.onclick = () => {
+      Sound.playClick();
+      closeModal(btn.dataset.close);
+    };
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("pointerdown", (e) => {
+      if (e.target === backdrop && backdrop.id !== "modal-result") {
+        Sound.playClick();
+        closeModal(backdrop.id);
+      }
+    });
+  });
+
+  document.getElementById("solo-home-btn").onclick = () => { Sound.playClick(); goHome(); };
+  document.getElementById("solo-restart-btn").onclick = () => {
+    Sound.playClick();
+    if (soloSession && soloSession.type === "tic_tac_toe") {
+      if (soloSession.mode === "friend") startTTTFriend();
+      else if (soloSession.mode === "bot") startTTTBot(soloSession.diff);
+      else startSoloGame("tic_tac_toe");
+    } else {
+      startSoloGame(State.selectedGame);
+    }
+  };
+  document.getElementById("duel-home-btn").onclick = () => { Sound.playClick(); goHome(); };
+  document.getElementById("duel-reset-btn").onclick = () => {
+    if (!duelSession) return;
+    Sound.playClick();
+    startDuel(duelSession.opponent, duelSession.gameKey);
+  };
+
+  // Android native back button hook
+  window.handleAndroidBack = () => {
+    if (AdManager.isShowing) return true;
+    const openBackdrop = document.querySelector(".modal-backdrop.open");
+    if (openBackdrop) {
+      if (openBackdrop.id === "modal-result") {
+        goHome();
+      } else {
+        openBackdrop.classList.remove("open");
+      }
+      return true;
+    }
+    if (currentScreen !== "home") {
+      goHome();
+      return true;
+    }
+    return false;
+  };
+
+  // Init
+  const verEl = document.getElementById("app-version-tag");
+  if (verEl) verEl.textContent = `DuelMind ${APP_VERSION}`;
+  AdManager.init();
+  refreshHomeUI();
+
+  // Register Service Worker for GitHub Pages PWA (skipped on file:// WebView)
+  if (
+    "serviceWorker" in navigator &&
+    (location.protocol === "https:" || location.protocol === "http:")
+  ) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
